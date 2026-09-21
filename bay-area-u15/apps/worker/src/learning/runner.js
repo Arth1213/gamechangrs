@@ -51,14 +51,27 @@ async function runLearningWorker({client,exporter,trainer,reconcileOutcomes,poll
  const adapters=require('./runtimeAdapters');exporter||=adapters.exportCurrentDataset;trainer||=adapters.fitAndEvaluate;
  reconcileOutcomes||=adapters.reconcileCurrentOutcomes;
  const workerId=`t20-${randomUUID()}`;
+ let consumerHeartbeat;
+ const beat=()=>client.query(`insert into public.t20_learning_family(family,consumer_id,consumer_heartbeat_at) values ('t20-v1',$1,now())
+  on conflict(family) do update set consumer_id=excluded.consumer_id,consumer_heartbeat_at=excluded.consumer_heartbeat_at`,[workerId]);
+ if(!once){await beat();consumerHeartbeat=setInterval(()=>beat().catch(()=>{}),30000);}
+ try{
  do{
   if(signal?.aborted)break;
   const job=await claimJob(client,workerId);
   const receipt=job?await processLearningJob({client,job,workerId,exporter,trainer,reconcileOutcomes,signal}):{status:'idle'};
+  if(job&&['trained','skipped'].includes(receipt.status)){
+   try{await require('./scratch').cleanupCompletedScratch({client,job});}
+   catch{log(JSON.stringify({workerId,jobId:job.id,status:'scratch_cleanup_failed'}));}
+  }
   log(JSON.stringify({workerId,status:receipt.status,jobId:receipt.jobId||null,datasetHash:receipt.datasetHash||null}));
   if(once)return receipt;
   try{await pause(pollMs,undefined,{signal});}catch{break;}
  }while(!signal?.aborted);
  return {status:'stopped'};
+ }finally{
+  clearInterval(consumerHeartbeat);
+  if(!once)await client.query("update public.t20_learning_family set consumer_id=null,consumer_heartbeat_at=null where family='t20-v1' and consumer_id=$1",[workerId]);
+ }
 }
 module.exports={processLearningJob,runLearningWorker};

@@ -46,7 +46,8 @@ grant select,insert,update on public.t20_model_registry to service_role;
 grant select,insert on public.t20_model_selection_event to service_role;
 create table public.t20_learning_family (
  family text primary key, last_dataset_hash text, trained_match_ids text[] not null default '{}',
- lease_owner text,lease_expires_at timestamptz,fencing_token bigint not null default 0,heartbeat_at timestamptz
+ lease_owner text,lease_expires_at timestamptz,fencing_token bigint not null default 0,heartbeat_at timestamptz,
+ consumer_id text,consumer_heartbeat_at timestamptz
 );
 create table public.t20_learning_source (
  series_key text not null,match_id text not null,revision text not null,

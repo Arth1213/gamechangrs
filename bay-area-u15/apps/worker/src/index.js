@@ -81,6 +81,12 @@ async function main() {
   if (command === "learning-feedback") {
     console.log(JSON.stringify(await require("./learning/feedback").recordFeedback({decisionId:args.decisionId,actor:args.actor,category:args.category,sourceRef:args.sourceRef,note:args.note,idempotencyKey:args.idempotencyKey})));return;
   }
+  if (command === "learning-promote" || command === "learning-rollback") {
+    const {withClient}=require("./lib/db"),registry=require("./learning/promotion");
+    console.log(JSON.stringify(await withClient(client=>command==='learning-promote'
+      ? registry.promoteTarget(client,{runKey:args.runKey,target:args.target,actor:args.actor,reason:args.reason})
+      : registry.rollbackTarget(client,{priorRunKey:args.runKey,target:args.target,actor:args.actor,reason:args.reason}))));return;
+  }
   if (command === "learning-reconcile-outcomes") {
     console.log(JSON.stringify(await require("./learning/outcomes").reconcileOutcomes({matchIds:parseListArg(args.matchIds)})));return;
   }
@@ -449,6 +455,7 @@ function printHelp() {
   console.log("Local ops commands:");
   console.log("  node apps/worker/src/index.js learning-export --snapshot /absolute/source.json --sourceMetadata /absolute/metadata.json --outDir /absolute/private/output --cutoff YYYY-MM-DD (offline, no training or publication)");
   console.log("  node apps/worker/src/index.js learning-worker [--once] (disabled unless T20_LEARNING_ENABLED=true)");
+  console.log("  node apps/worker/src/index.js learning-promote|learning-rollback --runKey KEY --target TARGET --actor OPERATOR --reason TEXT (operator-only; gates rechecked, no report publication)");
   console.log("  node apps/worker/src/index.js learning-enqueue --series KEY [--validated-export /absolute/revisions.json] (revalidates stored sources)");
   console.log("  node apps/worker/src/index.js learning-reconcile-outcomes [--matchIds IDS] (only pre-event, exact-state decisions are scored)");
   console.log("  node apps/worker/src/index.js learning-feedback --decisionId UUID --actor PLATFORM_ADMIN_UUID --category availability|use|correction|commentary --sourceRef REF --note TEXT --idempotencyKey KEY (review candidate only, never an outcome label)");

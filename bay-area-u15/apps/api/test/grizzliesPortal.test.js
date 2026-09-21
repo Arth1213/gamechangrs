@@ -104,6 +104,12 @@ test("Grizzlies portal rejects authenticated users outside the allow-list", asyn
   );
 });
 
+test("Grizzlies portal rejects anonymous report access without contacting a model", async () => {
+  await assert.rejects(() => requireGrizzliesPortalAccess({ get: () => undefined }), {
+    message: "Authentication is required for this cricket route.", statusCode: 401,
+  });
+});
+
 test("Grizzlies portal middleware advances to the route after its asynchronous access check", async () => {
   const req = {};
   let nextError = "not-called";

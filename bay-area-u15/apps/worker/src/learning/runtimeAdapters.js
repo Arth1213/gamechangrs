@@ -7,7 +7,7 @@ const {exportDataset,writePrivate}=require('./dataset');
 const {SERIES_KEYS,enqueueValidatedLearning}=require('./jobs');
 const {reserveEvaluation,exposeEvaluation}=require('./evaluationReservations');
 const {runTrainer,pythonProcess,ML_DIR}=require('./trainerProcess');
-const STORAGE=path.resolve(__dirname,'../../../../storage/learning');
+const {SCRATCH_ROOT,MAX_BYTES,attemptPath,assertScratchBudget}=require('./scratch');
 function sourceRow(row){
  const {existing_v2_checksum,existing_v2_status,...rest}=JSON.parse(JSON.stringify(row));
  for(const key of ['innings_json','batting_json','bowling_json','players_json','ball_events_json'])if(Array.isArray(rest[key]))rest[key].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
@@ -61,13 +61,15 @@ async function exportCurrentDataset({client,job,verifyOnly=false}){
   if(stored.revision!==rawRevision)throw new Error('source_changed_requires_validated_enqueue');
   envelope.availableAt[String(r.match_id)]=stored.available_at.toISOString();envelope.rawRevisions[String(r.match_id)]=rawRevision;
  }
- const outDir=path.join(STORAGE,'jobs',`${job.id}-${job.fencing_token}`);await fs.mkdir(outDir,{recursive:true,mode:0o700});
+ // Single family consumer: reserve conservative export/training headroom before writing.
+ await assertScratchBudget(SCRATCH_ROOT,MAX_BYTES,Buffer.byteLength(JSON.stringify(envelope))*4+16*1024*1024);
+ const outDir=attemptPath(SCRATCH_ROOT,job);await fs.mkdir(outDir,{recursive:true,mode:0o700});
  const snapshotPath=path.join(outDir,'source.json');await writePrivate(snapshotPath,envelope);
  const cutoff=new Date().toISOString().slice(0,10);
- const exported=await exportDataset({snapshotPath,outDir,cutoff});const data=JSON.parse(await fs.readFile(exported.datasetPath));
+ const exported=await exportDataset({snapshotPath,outDir,cutoff});await assertScratchBudget();const data=JSON.parse(await fs.readFile(exported.datasetPath));
  return {...data,...exported,sourceRevisionKey,outDir};
 }
-async function fitAndEvaluate({client,job,data,signal,pythonPath=process.env.T20_PYTHON_PATH||path.join(ML_DIR,'.venv/bin/python')}){
+async function fitAndEvaluate({client,job,data,signal,pythonPath=process.env.T20_LEARNING_PYTHON||process.env.T20_PYTHON_PATH||path.join(ML_DIR,'.venv/bin/python')}){
  const policy=JSON.parse(await fs.readFile(data.policyPath));
  const codeFiles=['train.py','artifact.py','evaluate.py'];
  const code=Object.fromEntries(await Promise.all(codeFiles.map(async k=>[k,createHash('sha256').update(await fs.readFile(path.join(ML_DIR,'t20_learning',k))).digest('hex')])));

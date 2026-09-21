@@ -19,6 +19,9 @@ bay-area-u15/.cache/
 bay-area-u15/playwright-report/
 bay-area-u15/test-results/
 supabase/.temp/
+bay-area-u15/ml/.venv*/
+**/__pycache__/
+**/.pytest_cache/
 
 # Editor directories and files
 .vscode/*

@@ -1,6 +1,6 @@
 "use strict";
 const {FEATURE_VERSION,verifiedKey,validDate,contentHash}=require('./contracts');
-const {featuresAt}=require('./features');
+const {featuresAt,observableState,validDecisionState}=require('./features');
 const {historyFor,phaseAt,createHistory}=require('./history');
 const {eligibleCandidates}=require('./eligibility');
 const {validatedForecast}=require('./inference');
@@ -11,6 +11,7 @@ function buildForecastCards({rulePlan,scenario,players=[],registry={},history={m
  for(const items of Object.values(plan))if(Array.isArray(items))for(const item of items)if(item&&typeof item==='object'&&item.title){item.learning=fallback(cutoff);delete item.forecasts;}
  if(!scenario||!['over','entry'].includes(scenario.kind)||!validDate(cutoff)||!scenario.state||!['powerplay','middle','death'].includes(scenario.state.phase)||scenario.state.phase!==phaseAt(scenario.state.legalBalls))return {plan,learning,decisionDrafts};
  const {state,kind}=scenario;
+ if(!validDecisionState(state,kind))return {plan,learning,decisionDrafts};
  const eligible=eligibleCandidates({kind:kind==='over'?'bowler':'batter',players:players.filter(p=>verifiedKey(p.id)),state});
  const index=createHistory(history.matches,cutoff),options=[];
  for(const player of eligible.eligible){
@@ -23,7 +24,7 @@ function buildForecastCards({rulePlan,scenario,players=[],registry={},history={m
    const result=validatedForecast({selection:selected,phase:state.phase,features});if(result.status!=='estimate')continue;
    const disclosure={status:'promoted',modelVersion:selected.runKey,cutoff:selected.trainCutoff,evaluatedScope:selected.phaseScope,phase:state.phase,calibrated:selected.calibrated,target};
    forecasts.push({target,value:result.value,learning:disclosure,artifactHash:selected.artifactHash});
-   decisionDrafts.push({mode:scenario.mode==='prospective'?'prospective':'retrospective',availableAt:scenario.availableAt||null,matchId:scenario.matchId||null,innings:state.innings,eventBoundary:scenario.eventBoundary??null,kind,candidateId:player.id,features,forecast:{target,value:result.value},artifactHash:selected.artifactHash,runKey:selected.runKey,evidenceRefs:[`model:${selected.runKey}`]});
+   decisionDrafts.push({mode:scenario.mode==='prospective'?'prospective':'retrospective',availableAt:scenario.availableAt||null,matchId:scenario.matchId||null,innings:state.innings,eventBoundary:scenario.eventBoundary??null,kind,candidateId:player.id,observableState:observableState(state,player.id),features,forecast:{target,value:result.value},artifactHash:selected.artifactHash,runKey:selected.runKey,evidenceRefs:[`model:${selected.runKey}`]});
   }
   if(!forecasts.length)continue;
   const seasons=Object.fromEntries(['2025','2026'].map(y=>[y,history.matches.filter(m=>m.date<cutoff&&m.date.startsWith(y)&&m.innings.some(i=>i.events.some(e=>kind==='over'?e.bowlerId===player.id:e.strikerId===player.id))).length]));

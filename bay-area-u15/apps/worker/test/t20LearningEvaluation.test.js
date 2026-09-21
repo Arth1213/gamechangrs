@@ -20,3 +20,23 @@ test('expired reservations cannot evaluate or create trusted receipt',async()=>{
  await assert.rejects(exposeEvaluation(db.client,r.id),/expired/);
  await assert.rejects(recordEvaluation(db.client,{reservationId:r.id,runKey:'run1',body:{eligible:true}}),/reservation/);
 });
+test('fenced exact retry renews expiry without resetting exposure or holdout status',async()=>{
+ const job={family:'t20-v1',lease_owner:'recovery-worker',fencing_token:'1'};
+ await db.client.query("insert into t20_learning_family(family,lease_owner,fencing_token,lease_expires_at) values('t20-v1','recovery-worker',1,now()+interval '120 seconds')");
+ for(const exposed of [false,true]){
+  const retryArgs={...args,testMatchIds:exposed?['recovery-b']:['recovery-a'],configHash:'7'.repeat(64)};
+  const first=await reserveEvaluation(db.client,retryArgs);
+  if(exposed)await exposeEvaluation(db.client,first.id);
+  const before=(await db.client.query('select * from t20_evaluation_reservation where id=$1',[first.id])).rows[0];
+  await db.client.query("update t20_evaluation_reservation set expires_at=now()-interval '1 second' where id=$1",[first.id]);
+  await assert.rejects(reserveEvaluation(db.client,retryArgs),/fenced_retry/);
+  await assert.rejects(reserveEvaluation(db.client,{...retryArgs,job:{...job,fencing_token:'0'}}),/stale/);
+  const retry=await reserveEvaluation(db.client,{...retryArgs,job});
+  assert.ok(retry.expires_at>new Date());assert.equal(retry.id,first.id);assert.equal(retry.status,before.status);
+  assert.equal(retry.development_only,before.development_only);assert.deepEqual(retry.exposed_at,before.exposed_at);
+  assert.equal(retry.attempts,2);await exposeEvaluation(db.client,retry.id);
+  const changed=await reserveEvaluation(db.client,{...retryArgs,configHash:'8'.repeat(64)});assert.equal(changed.development_only,true);
+  await db.client.query("update t20_evaluation_reservation set status='invalidated' where id=$1",[retry.id]);
+  await assert.rejects(reserveEvaluation(db.client,{...retryArgs,job}),/invalidated/);
+ }
+});

@@ -5,7 +5,8 @@ create table public.t20_evaluation_reservation (
  dataset_hash text not null, policy_hash text not null, config_hash text not null,
  model_family text not null, test_match_ids text[] not null,
  development_only boolean not null, status text not null default 'reserved' check(status in ('reserved','exposed','invalidated')),
- created_at timestamptz not null default now(), expires_at timestamptz not null default (now()+interval '30 minutes'), exposed_at timestamptz
+ created_at timestamptz not null default now(), expires_at timestamptz not null default (now()+interval '30 minutes'), exposed_at timestamptz,
+ attempts integer not null default 1 check(attempts>0),last_resumed_at timestamptz
 );
 create index t20_eval_family on public.t20_evaluation_reservation(model_family);
 create index t20_eval_membership on public.t20_evaluation_reservation using gin(test_match_ids);

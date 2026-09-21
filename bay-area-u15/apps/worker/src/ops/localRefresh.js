@@ -282,7 +282,6 @@ async function refreshSeries(options = {}) {
       }
     }
 
-    await enqueueAfterValidation(options, summary, logger);
     summary.status = summary.deferredMatchCount ? "completed-with-deferred" : "completed";
     return summary;
   } catch (error) {
@@ -292,13 +291,17 @@ async function refreshSeries(options = {}) {
       error.refreshSummary = summary;
     }
     throw error;
+  } finally {
+    // Observe corrections/withdrawals even if downstream work or validation failed.
+    // Training admission is still gated separately on publishReady.
+    await enqueueAfterValidation(options, summary, logger);
   }
 }
 
 async function enqueueAfterValidation(options, summary, logger) {
-  if (!(summary.pipeline?.processedMatchCount > 0) || summary.validation?.publishReady !== true || typeof options.operations?.enqueueLearning !== "function") return;
+  if (!(summary.inventoryWrite || summary.pipeline?.processedMatchCount > 0) || typeof options.operations?.enqueueLearning !== "function") return;
   try {
-    summary.learning = await options.operations.enqueueLearning({seriesKey:options.series.slug,matchIds:(summary.candidates||[]).map(c=>c.matchId),validation:summary.validation});
+    summary.learning = await options.operations.enqueueLearning({seriesKey:options.series.slug,matchIds:summary.inventoryWrite?[]:(summary.candidates||[]).map(c=>c.matchId),validation:summary.validation||{publishReady:false}});
   } catch (_) {
     summary.learning = {queued:false,reason:"enqueue_failed",retryRequired:true};
     logger("[learning] enqueue failed; ingestion retained; rerun validated enqueue");

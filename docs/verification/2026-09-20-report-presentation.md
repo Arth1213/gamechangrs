@@ -12,7 +12,7 @@ Status: implemented and locally verified; not a publication receipt or proof of 
 
 ## Private evidence (not committed)
 
-Screenshots and offline HTML: `/var/folders/dp/g7w78dlj5dvbvw003799hm8c0000gn/T/grizzlies-report-ui-lVQBa5` (`report-1440.png`, `report-375.png`, `actual-1440.png`, `actual-375.png`, `actual-tactics.png`).
+Final screenshots and offline HTML: `/var/folders/dp/g7w78dlj5dvbvw003799hm8c0000gn/T/grizzlies-report-ui-NzDXVh` (`report-1440.png`, `report-375.png`, `actual-1440.png`, `actual-375.png`, `actual-tactics.png`, `actual-report.html`). Rechecked after the final ML safety fixes; all browser checks pass.
 
 Read-only source response: `/Users/artharun/.codex/visualizations/2026/09/07/01a079c5-457f-79f2-981f-74c75b543fa4/grizzlies-east-bay/report-api-qa.json`; match 2376; evidence checksum `18c5adce7aa1c35ee076977bdc2f829e011ae5376de226f4a527f1b25e89d918`.
 

@@ -45,8 +45,11 @@ function validatedForecast({selection,phase,features}){
   if(a.target.startsWith('over_'))context.push('candidateBallsBowled','candidateOversRemaining');
   if(features.innings2===1)context.push('runsRequired','requiredRate');
   if(context.some(k=>features[k]==null||!Number.isFinite(features[k])))return fallback('unknown_context');
+  const innings=features.innings2===0?1:features.innings2===1?2:null;
+  const legalBalls=120-features.ballsRemaining;
+  if(!require('./features').validDecisionState({innings,legalBalls,score:features.score,wickets:features.wickets,target:features.score+features.runsRequired},a.target.startsWith('over_')?'over':'entry'))return fallback('invalid_task_state');
   const phaseFlags={powerplay:'phasePowerplay',middle:'phaseMiddle',death:'phaseDeath'};
-  if(!phaseFlags[phase]||features[phaseFlags[phase]]!==1)return fallback('inconsistent_phase');
+  if(!phaseFlags[phase]||Object.entries(phaseFlags).some(([p,k])=>features[k]!==Number(p===phase))||require('./history').phaseAt(legalBalls)!==phase)return fallback('inconsistent_phase');
   if(!selection.phaseScope?.includes(phase))return fallback('unsupported_phase');
   if(CLASSIFIERS.has(a.target)&&!selection.calibrated)return fallback('uncalibrated_probability');
   if(!selection.support)return fallback('missing_support');

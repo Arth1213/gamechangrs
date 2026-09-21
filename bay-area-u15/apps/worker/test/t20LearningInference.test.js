@@ -27,4 +27,5 @@ test('invalid artifact and unsupported contextual state select honest fallback',
  assert.equal(validatedForecast({selection:{...selection,valid:false},phase:'middle',features:{}}).status,'fallback');
  assert.equal(validatedForecast({selection,phase:'middle',features:{score:10}}).status,'fallback');
  assert.equal(validatedForecast({selection,phase:'middle',features:context}).status,'estimate');
+ for(const patch of [{ballsRemaining:83},{ballsRemaining:83.5},{ballsRemaining:0},{wickets:10},{innings2:1,runsRequired:0,requiredRate:0}])assert.equal(validatedForecast({selection,phase:'middle',features:{...context,...patch}}).status,'fallback',JSON.stringify(patch));
 });

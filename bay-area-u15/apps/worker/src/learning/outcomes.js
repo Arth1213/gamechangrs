@@ -1,12 +1,14 @@
 "use strict";
 const {contentHash}=require('./contracts');
 const {createLearningRepository}=require('./repository');
+const {observableState,validObservableState}=require('./features');
 const timestamp=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\dT/.test(v)&&Number.isFinite(Date.parse(v))?Date.parse(v):null;
 function observeDecision(d,s={}){
  const base={sourceRevision:s.sourceRevision||null,payload:{}};
  const created=timestamp(d.createdAt),available=timestamp(d.availableAt),seen=timestamp(s.availableAt);
  const boundary=timestamp(s.eventAt)??(/^\d{4}-\d\d-\d\d$/.test(s.date||'')?Date.parse(`${s.date}T00:00:00Z`):null);
  if(d.mode!=='prospective'||!['over','entry'].includes(d.kind)||!d.matchId||!d.candidateId||!s.verified||String(d.matchId)!==String(s.matchId)||d.innings!==s.innings||d.eventBoundary!==s.eventBoundary||created==null||available==null||seen==null||boundary==null||created>=boundary||available>created||seen<boundary)return {...base,status:'unobserved'};
+ if(!validObservableState(d.observableState)||!validObservableState(s.observableState)||contentHash(d.observableState)!==contentHash(s.observableState))return {...base,status:'unobserved'};
  if(s.confirmedUnavailableIds?.includes(d.candidateId))return {...base,status:'unavailable'};
  if(!s.actualPlayerId)return {...base,status:'unobserved'};
  if(s.actualPlayerId!==d.candidateId)return {...base,status:'not_used'};
@@ -25,13 +27,14 @@ async function loadVerifiedOutcomes({client,decisions}){
   if(!tracked||tracked.revision!==revision)continue; // Correction must first pass validated enqueue.
   const availableAt=tracked.available_at.toISOString();
   const normalized=normalizeLearningMatch(raw,{playerSources:envelope.playerSources,identityMap:identities.reviewed,seriesKeys:envelope.seriesKeys,availableAt});
-  const rows=normalized.match?buildExamples([normalized.match],{cutoff:availableAt.slice(0,10)}).rows:[];
+  const rows=normalized.match?buildExamples([normalized.match],{cutoff:availableAt.slice(0,10),includeStates:true}).rows:[];
   for(const decision of decisions.filter(d=>String(d.payload.matchId)===String(raw.match_id))){
    const d=decision.payload;
    const candidates=rows.filter(r=>r.task===d.kind&&Number(r.rowId.split(':')[1])===d.innings&&Number(r.rowId.split(':')[3])===d.eventBoundary);
    const actual=candidates.find(r=>r.playerKey===d.candidateId)||candidates[0];
    sources.push({decisionId:decision.id,verified:!!actual,sourceRevision:revision,availableAt,date:normalized.match?.date,
-    matchId:String(raw.match_id),innings:d.innings,eventBoundary:d.eventBoundary,actualPlayerId:actual?.playerKey,outcome:actual?.targets});
+    matchId:String(raw.match_id),innings:d.innings,eventBoundary:d.eventBoundary,actualPlayerId:actual?.playerKey,outcome:actual?.targets,
+    observableState:actual?.replayState?observableState(actual.replayState,d.candidateId):null});
   }
  }return sources;
 }

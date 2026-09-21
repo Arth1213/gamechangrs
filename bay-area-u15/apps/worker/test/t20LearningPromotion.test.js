@@ -15,7 +15,7 @@ async function seed(key,n,changes={}){
  const hash=String(n).repeat(64),a=fixture.targets[0].artifact;
  const artifact={family:'t20-v1',datasetHash:hash,policyHash:contentHash(policy),identityVersion:'t20-identities-v1',featureVersion:FEATURE_VERSION,trainCutoff:'2025-09-19',targets:{over_runs:a},software:{test:true},seed:policy.seed,config:{},support:{over_runs:Object.fromEntries(FEATURE_NAMES.map(k=>[k,[0,100]]))}};
  const artifactHash=contentHash(artifact),configHash=contentHash({n});
- await repo.putSnapshot({hash,manifest:{test:true}});await repo.putRun({runKey:key,snapshotHash:hash,payload:{artifact,artifactHash,policy,parityPassed:true,...changes}});
+ await repo.putSnapshot({hash,manifest:{test:true,sourceRevisions:[{matchId:String(n),rawRevision:'a'.repeat(64)}]}});await repo.putRun({runKey:key,snapshotHash:hash,payload:{artifact,artifactHash,policy,parityPassed:true,...changes}});
  const r=await reserveEvaluation(db.client,{datasetHash:hash,policyHash:contentHash(policy),testMatchIds:[String(n)],modelFamily:'t20-v1',configHash});await exposeEvaluation(db.client,r.id);
  await recordEvaluation(db.client,{reservationId:r.id,runKey:key,body:{datasetHash:hash,policyHash:contentHash(policy),configHash,artifactHash:changes.artifactHash||artifactHash,evaluationCodeHash:'test-code',targets:{over_runs:metrics}}});
 }
@@ -40,7 +40,9 @@ test('invalidation suppresses selected run immediately; reviewed rollback preser
  const learning={status:'promoted',modelVersion:'new',cutoff:'2025-09-19',phase:'middle',evaluatedScope:['middle'],calibrated:false,target:'over_runs'};
  const stored={tacticalGamePlan:{bowlingPlan:[{title:'QA',learning,forecasts:[{target:'over_runs',value:7,artifactHash:selected.artifactHash,learning}]}]}};
  assert.equal((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan[0].forecasts[0].value,7);
- await repo.appendRunEvent({eventKey:'correction',runKey:'new',kind:'invalidated',payload:{matchId:'4'}});
+ const {enqueueValidatedLearning,SERIES_KEYS}=require('../src/learning/jobs');
+ const corrected=await enqueueValidatedLearning({client:db.client,seriesKey:SERIES_KEYS[0],matchRevisions:[{matchId:'4',revision:'b'.repeat(64)}],validation:{publishReady:false},enabled:true});
+ assert.equal(corrected.queued,false);
  assert.equal((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan[0].forecasts,undefined);
  assert.equal(stored.tacticalGamePlan.bowlingPlan[0].forecasts[0].value,7);
  assert.equal(await loadSelection(db.client,'over_runs'),null);

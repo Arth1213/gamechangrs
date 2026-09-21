@@ -13,12 +13,13 @@ function sourceRow(row){
  for(const key of ['innings_json','batting_json','bowling_json','players_json','ball_events_json'])if(Array.isArray(rest[key]))rest[key].sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
  return rest;
 }
-async function readSources(client,keys=SERIES_KEYS,matchIds=[]){
+async function readSources(client,keys=SERIES_KEYS,matchIds=[],{includeUnverified=false}={}){
  const rows=[],playerSources={},seriesKeys={};
  for(const key of keys){
   const ids=(await client.query(`select m.id from public.match m join public.series_source_config c on c.series_id=m.series_id
-    join public.match_refresh_state s on s.match_id=m.id where c.config_key=$1 and m.status='completed' and s.parse_status='parsed' and s.analytics_status='computed'
-    and (cardinality($2::bigint[])=0 or m.id=any($2::bigint[])) order by m.id`,[key,matchIds])).rows.map(r=>r.id);
+    left join public.match_refresh_state s on s.match_id=m.id where c.config_key=$1
+    and ($3::boolean or (m.status='completed' and s.parse_status='parsed' and s.analytics_status='computed'))
+    and (cardinality($2::bigint[])=0 or m.id=any($2::bigint[])) order by m.id`,[key,matchIds,includeUnverified])).rows.map(r=>r.id);
   for(let i=0;i<ids.length;i+=10){
    const batch=await loadMatchEvidenceRows(client,{seriesConfigKey:key,matchIds:ids.slice(i,i+10)});
    for(const row of batch){seriesKeys[String(row.series_id)]=key;rows.push(sourceRow(row));}
@@ -39,15 +40,20 @@ const revisions=envelope=>envelope.matches.map(r=>({matchId:String(r.match_id),r
 async function enqueueFromDatabase({seriesKey,matchIds=[],validation,reason='ingestion',validatedExportPath,client}){
  if(!SERIES_KEYS.includes(seriesKey))return {queued:false,reason:'out_of_scope'};
  if(!client)return require('../lib/db').withClient(c=>enqueueFromDatabase({seriesKey,matchIds,validation,reason,validatedExportPath,client:c}));
- if(validation?.publishReady!==true)return {queued:false,reason:'not_validated'};
- const current=await readSources(client,[seriesKey],matchIds.filter(Boolean));
+ const scopedIds=matchIds.filter(Boolean).map(String);
+ const current=await readSources(client,[seriesKey],scopedIds,{includeUnverified:true});
  const matchRevisions=revisions(current);
+ // A tracked source may have been withdrawn or deleted, not merely edited.
+ const tracked=(await client.query('select match_id from public.t20_learning_source where series_key=$1 and (cardinality($2::text[])=0 or match_id=any($2::text[]))',[seriesKey,scopedIds])).rows;
+ const present=new Set(matchRevisions.map(r=>r.matchId));
+ for(const r of tracked)if(!present.has(r.match_id))matchRevisions.push({matchId:r.match_id,revision:contentHash({seriesKey,matchId:r.match_id,withdrawn:true})});
+ matchRevisions.sort((a,b)=>a.matchId.localeCompare(b.matchId));
  if(validatedExportPath){
   if(!path.isAbsolute(validatedExportPath))throw new Error('absolute_validated_export_required');
   const claimed=JSON.parse(await fs.readFile(validatedExportPath));
   if(claimed.seriesKey!==seriesKey||contentHash(claimed.matchRevisions)!==contentHash(matchRevisions))throw new Error('validated_export_source_mismatch');
  }
- return enqueueValidatedLearning({client,seriesKey,matchRevisions,validation,reason});
+ return enqueueValidatedLearning({client,seriesKey,matchRevisions,validation:validation||{publishReady:false},reason});
 }
 async function exportCurrentDataset({client,job,verifyOnly=false}){
  const envelope=await readSources(client);
@@ -76,7 +82,7 @@ async function fitAndEvaluate({client,job,data,signal,pythonPath=process.env.T20
  const configHash=contentHash({policyHash:data.manifest.policyHash,featureVersion:data.manifest.featureVersion,identityVersion:data.manifest.identityVersion,code});
  const testMatchIds=[...new Set(data.rows.filter(r=>r.split==='test').map(r=>r.matchId))].sort();
  // Reservation before evaluator sees any test labels; trainer uses train rows only.
- const reservation=testMatchIds.length?await reserveEvaluation(client,{datasetHash:data.datasetHash,policyHash:data.manifest.policyHash,testMatchIds,modelFamily:'t20-v1',configHash}):null;
+ const reservation=testMatchIds.length?await reserveEvaluation(client,{datasetHash:data.datasetHash,policyHash:data.manifest.policyHash,testMatchIds,modelFamily:'t20-v1',configHash,job}):null;
  const outDir=path.join(data.outDir||path.dirname(data.datasetPath),`fit-${job.id}-${job.fencing_token}`);
  const trained=await runTrainer({datasetPath:data.datasetPath,policyPath:data.policyPath,outDir,pythonPath,signal});
  const artifact=JSON.parse(await fs.readFile(trained.artifactPath)),training=JSON.parse(await fs.readFile(trained.metricsPath));

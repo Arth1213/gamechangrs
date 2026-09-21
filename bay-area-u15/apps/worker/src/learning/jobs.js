@@ -4,7 +4,7 @@ const SERIES_KEYS=Object.freeze(['bay-area-youth-cricket-hub-2025-milc-2025-27',
 const FAMILY='t20-v1';
 function shouldTrain({datasetHash,lastDatasetHash,newVerifiedMatches,correction=false,manual=false}){return !!datasetHash&&datasetHash!==lastDatasetHash&&(manual||correction||newVerifiedMatches>=5);}
 async function enqueueValidatedLearning({client,seriesKey,matchRevisions,validation,reason='ingestion',enabled=process.env.T20_LEARNING_ENABLED==='true'}){
- if(validation?.publishReady!==true)return {queued:false,reason:'not_validated'};
+ if(validation==null)return {queued:false,reason:'not_validated'};
  if(!SERIES_KEYS.includes(seriesKey))return {queued:false,reason:'out_of_scope'};
  if(!Array.isArray(matchRevisions)||!matchRevisions.length)return {queued:false,reason:'no_matches'};
  if(!['ingestion','manual','correction'].includes(reason)||matchRevisions.some(r=>!r.matchId||!/^[a-f0-9]{64}$/.test(r.revision))||new Set(matchRevisions.map(r=>r.matchId)).size!==matchRevisions.length)throw new Error('invalid_source_revisions');
@@ -23,6 +23,7 @@ async function enqueueValidatedLearning({client,seriesKey,matchRevisions,validat
    if(old&&old.revision!==r.revision)await client.query("update public.t20_evaluation_reservation set status='invalidated' where $1=any(test_match_ids)",[r.matchId]);
    await client.query(`insert into public.t20_learning_source(series_key,match_id,revision) values ($1,$2,$3) on conflict(series_key,match_id) do update set revision=excluded.revision,available_at=now() where t20_learning_source.revision<>excluded.revision`,[seriesKey,r.matchId,r.revision]);
   }
+  if(validation.publishReady!==true){await client.query('COMMIT');return {queued:false,reason:'not_validated',correction};}
   if(!enabled){await client.query('COMMIT');return {queued:false,reason:'disabled',correction};}
   await client.query('insert into public.t20_learning_family(family) values ($1) on conflict do nothing',[FAMILY]);
   const jobReason=correction?'correction':reason;

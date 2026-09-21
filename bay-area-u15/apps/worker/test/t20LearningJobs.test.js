@@ -65,6 +65,16 @@ test('source correction invalidates existing run even when training disabled',as
  const result=await queue(9,{enabled:false});assert.equal(result.queued,false);
  assert.equal((await db.client.query("select count(*)::int n from public.t20_model_run_event where run_key='correct-me' and kind='invalidated'")).rows[0].n,1);
 });
+test('failed validation still withdraws corrected model evidence without enqueueing',async()=>{
+ const repo=require('../src/learning/repository').createLearningRepository(db.client);
+ await repo.putSnapshot({hash:'8'.repeat(64),manifest:{sourceRevisions:[{seriesKey,matchId:'13',rawRevision:'a'.repeat(64)}]}});
+ await repo.putRun({runKey:'failed-validation-run',snapshotHash:'8'.repeat(64),payload:{}});
+ const before=(await db.client.query('select count(*)::int n from t20_learning_job')).rows[0].n;
+ const result=await queue(13,{validation:{publishReady:false}});
+ assert.equal(result.queued,false);assert.equal(result.reason,'not_validated');
+ assert.equal((await db.client.query("select count(*)::int n from t20_model_run_event where run_key='failed-validation-run' and kind='invalidated'")).rows[0].n,1);
+ assert.equal((await db.client.query('select count(*)::int n from t20_learning_job')).rows[0].n,before);
+});
 test('pending queue has usable bounded index',async()=>{
  await db.client.query("insert into public.t20_learning_job(family,source_revision_key,reason,payload,status) select 't20-v1',md5(i::text),'ingestion','{}','complete' from generate_series(100,10100) i");
  await db.client.query('analyze public.t20_learning_job');

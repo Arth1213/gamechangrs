@@ -1,11 +1,19 @@
 "use strict";
 const {contentHash,canonicalJson}=require('./contracts');
-async function reserveEvaluation(client,{datasetHash,policyHash,testMatchIds,modelFamily,configHash}){
+async function reserveEvaluation(client,{datasetHash,policyHash,testMatchIds,modelFamily,configHash,job}){
  if(![datasetHash,policyHash,configHash].every(v=>/^[a-f0-9]{64}$/.test(v))||modelFamily!=='t20-v1'||!Array.isArray(testMatchIds)||!testMatchIds.length||testMatchIds.some(x=>typeof x!=='string'||!x))throw new Error('invalid_evaluation_reservation');
  const ids=[...new Set(testMatchIds)].sort(),key=contentHash({datasetHash,policyHash,testMatchIds:ids,modelFamily,configHash});
  await client.query('BEGIN');try{
   await client.query('select pg_advisory_xact_lock(hashtextextended($1,0))',[`evaluation:${modelFamily}`]);
-  let row=(await client.query('select * from public.t20_evaluation_reservation where reservation_key=$1',[key])).rows[0];
+  let row=(await client.query('select *,expires_at<=now() expired from public.t20_evaluation_reservation where reservation_key=$1',[key])).rows[0];
+  if(row?.status==='invalidated')throw new Error('evaluation_reservation_invalidated');
+  if(row?.expired){
+   if(!job||job.family!==modelFamily)throw new Error('evaluation_reservation_requires_fenced_retry');
+   await require('./jobs').assertFence(client,job);
+   // Resume this exact candidate only. Never erase exposure or recover freshness.
+   row=(await client.query("update public.t20_evaluation_reservation set expires_at=now()+interval '30 minutes',attempts=attempts+1,last_resumed_at=now() where id=$1 and status<>'invalidated' returning *",[row.id])).rows[0];
+   if(!row)throw new Error('evaluation_reservation_invalidated');
+  }
   if(!row){
    const overlap=(await client.query('select exists(select 1 from public.t20_evaluation_reservation where model_family=$1 and test_match_ids && $2::text[]) used',[modelFamily,ids])).rows[0].used;
    row=(await client.query(`insert into public.t20_evaluation_reservation (reservation_key,dataset_hash,policy_hash,config_hash,model_family,test_match_ids,development_only) values ($1,$2,$3,$4,$5,$6,$7) returning *`,[key,datasetHash,policyHash,configHash,modelFamily,ids,overlap])).rows[0];

@@ -3,6 +3,27 @@ const {FEATURE_NAMES,validDate,verifiedKey}=require("./contracts");
 const {phaseAt,createHistory,historyFor}=require("./history");
 function priorMatches(matches,date){return matches.filter(m=>m.date<date);}
 const divide=(a,b)=>b>0?a/b:null;
+function validDecisionState(s,kind){
+ return !!s&&['over','entry'].includes(kind)&&[1,2].includes(s.innings)
+  &&Number.isInteger(s.legalBalls)&&s.legalBalls>=0&&s.legalBalls<120
+  &&(kind!=='over'||s.legalBalls%6===0)&&Number.isInteger(s.score)&&s.score>=0
+  &&Number.isInteger(s.wickets)&&s.wickets>=0&&s.wickets<10
+  &&(s.innings===1||Number.isInteger(s.target)&&s.target>s.score);
+}
+function validObservableState(s){
+ const keys=['version','innings','legalBalls','score','wickets','target','strikerId','nonStrikerId','strikerBalls','nonStrikerBalls','candidateBallsBowled','lastBowlerId','priorDotStreak'];
+ return !!s&&Object.keys(s).sort().join()===keys.sort().join()&&s.version==='t20-state-v1'&&[1,2].includes(s.innings)
+  &&['legalBalls','score','wickets','strikerBalls','nonStrikerBalls','candidateBallsBowled','priorDotStreak'].every(k=>Number.isInteger(s[k])&&s[k]>=0)
+  &&s.legalBalls<=120&&s.wickets<=10&&s.candidateBallsBowled<=24&&verifiedKey(s.strikerId)&&verifiedKey(s.nonStrikerId)
+  &&(s.lastBowlerId===null||verifiedKey(s.lastBowlerId))&&(s.innings===1?s.target===null:Number.isInteger(s.target)&&s.target>0);
+}
+function observableState(state,candidateId){
+ const snapshot={version:'t20-state-v1',innings:state.innings,legalBalls:state.legalBalls,score:state.score,wickets:state.wickets,
+  target:state.innings===1?null:state.target,strikerId:state.strikerId,nonStrikerId:state.nonStrikerId,
+  strikerBalls:state.ballsFaced?.[state.strikerId]||0,nonStrikerBalls:state.ballsFaced?.[state.nonStrikerId]||0,
+  candidateBallsBowled:state.ballsBowled?.[candidateId]||0,lastBowlerId:state.lastBowlerId,priorDotStreak:state.priorDotStreak};
+ return validObservableState(snapshot)?snapshot:null;
+}
 function featuresAt(state,history={}){
  const phase=phaseAt(state.legalBalls),remaining=120-state.legalBalls;
  const required=state.innings===2&&Number.isFinite(state.target)?Math.max(0,state.target-state.score):null;
@@ -33,7 +54,7 @@ function entryTargets(events,id){
   if(balls>=6)return {entry_runs6:runs,entry_dismissed6:0};
  }return null;
 }
-function buildExamples(matches,{cutoff}){
+function buildExamples(matches,{cutoff,includeStates=false}){
  if(!validDate(cutoff))throw new Error("invalid_feature_cutoff");
  const sorted=[...matches].sort((a,b)=>a.date.localeCompare(b.date)||a.matchId.localeCompare(b.matchId)),rows=[],exclusions=[];
  const histories=new Map(),seenMatches=new Set();
@@ -51,7 +72,7 @@ function buildExamples(matches,{cutoff}){
    const makeRow=(task,playerKey,state,targets,boundary)=>{
     const phase=phaseAt(state.legalBalls),opponent=task==="over"?i.battingTeam:i.bowlingTeam;
     const history=historyFor(sorted,{date:m.date,phase,task,playerKey,opponent,index:histories.get(m.date)});
-    return {rowId:`${m.matchId}:${i.number}:${task}:${boundary}:${playerKey}`,matchId:m.matchId,date:m.date,season:m.date.slice(0,4),phase,task,playerKey,opponent,sourceRevision:m.sourceRevision,mode:m.mode,features:featuresAt({...state,candidateId:playerKey},history),targets};
+    return {rowId:`${m.matchId}:${i.number}:${task}:${boundary}:${playerKey}`,matchId:m.matchId,date:m.date,season:m.date.slice(0,4),phase,task,playerKey,opponent,sourceRevision:m.sourceRevision,mode:m.mode,features:featuresAt({...state,candidateId:playerKey},history),targets,...(includeStates?{replayState:state}:{})};
    };
    for(let n=0;n<i.events.length;n++){
     const e=i.events[n];
@@ -77,4 +98,4 @@ function buildExamples(matches,{cutoff}){
  }
  return {rows:rows.sort((a,b)=>a.date.localeCompare(b.date)||a.matchId.localeCompare(b.matchId)||a.task.localeCompare(b.task)||a.rowId.localeCompare(b.rowId)),exclusions};
 }
-module.exports={priorMatches,featuresAt,advanceState,overTargets,entryTargets,buildExamples};
+module.exports={priorMatches,featuresAt,advanceState,overTargets,entryTargets,buildExamples,observableState,validObservableState,validDecisionState};

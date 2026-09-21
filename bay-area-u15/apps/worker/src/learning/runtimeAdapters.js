@@ -67,7 +67,7 @@ async function exportCurrentDataset({client,job,verifyOnly=false}){
  const exported=await exportDataset({snapshotPath,outDir,cutoff});const data=JSON.parse(await fs.readFile(exported.datasetPath));
  return {...data,...exported,sourceRevisionKey,outDir};
 }
-async function fitAndEvaluate({client,job,data,signal}){
+async function fitAndEvaluate({client,job,data,signal,pythonPath=process.env.T20_PYTHON_PATH||path.join(ML_DIR,'.venv/bin/python')}){
  const policy=JSON.parse(await fs.readFile(data.policyPath));
  const codeFiles=['train.py','artifact.py','evaluate.py'];
  const code=Object.fromEntries(await Promise.all(codeFiles.map(async k=>[k,createHash('sha256').update(await fs.readFile(path.join(ML_DIR,'t20_learning',k))).digest('hex')])));
@@ -76,7 +76,6 @@ async function fitAndEvaluate({client,job,data,signal}){
  // Reservation before evaluator sees any test labels; trainer uses train rows only.
  const reservation=testMatchIds.length?await reserveEvaluation(client,{datasetHash:data.datasetHash,policyHash:data.manifest.policyHash,testMatchIds,modelFamily:'t20-v1',configHash}):null;
  const outDir=path.join(data.outDir||path.dirname(data.datasetPath),`fit-${job.id}-${job.fencing_token}`);
- const pythonPath=process.env.T20_PYTHON_PATH||path.join(ML_DIR,'.venv/bin/python');
  const trained=await runTrainer({datasetPath:data.datasetPath,policyPath:data.policyPath,outDir,pythonPath,signal});
  const artifact=JSON.parse(await fs.readFile(trained.artifactPath)),training=JSON.parse(await fs.readFile(trained.metricsPath));
  let evaluation=null;

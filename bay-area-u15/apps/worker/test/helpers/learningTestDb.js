@@ -1,8 +1,7 @@
 "use strict";
 const {Client}=require("pg");const {randomBytes}=require("node:crypto");const fs=require("node:fs/promises"),path=require("node:path");
 const repo=path.resolve(__dirname,"../../../../..");
-async function createTestDatabase(){
- const value=process.env.LEARNING_TEST_DATABASE_URL;
+async function createTestDatabase(value=process.env.LEARNING_TEST_DATABASE_URL){
  if(!value)throw new Error("LEARNING_TEST_DATABASE_URL required; never falls back to DATABASE_URL");
  const url=new URL(value);
  if(!["127.0.0.1","localhost","[::1]"].includes(url.hostname)||url.pathname!=="/learning_test")throw new Error("Dedicated localhost learning_test database required");

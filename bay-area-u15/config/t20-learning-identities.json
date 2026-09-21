@@ -1,0 +1,8 @@
+{
+  "version": "t20-identities-v1",
+  "reviewed": [],
+  "candidates": [
+    {"displayName": "Carmi Le Roux", "status": "unreviewed", "reason": "Read-only audit found multiple database IDs; names alone are not linkage evidence."},
+    {"displayName": "Aarnav Iyer", "status": "unreviewed", "reason": "Read-only audit found multiple database IDs; names alone are not linkage evidence."}
+  ]
+}

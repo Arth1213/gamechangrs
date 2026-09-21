@@ -12,3 +12,4 @@ supabase/migrations/20260919190000_grizzlies_match_analysis.sql
 supabase/migrations/20260920220000_version_grizzlies_match_analysis.sql
 supabase/migrations/20260921010000_t20_learning_ledger.sql
 supabase/migrations/20260921011000_grizzlies_report_revisions.sql
+supabase/migrations/20260921012000_t20_learning_control.sql

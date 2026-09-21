@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { presentEvidence, selectTacticalClaims, tacticalOpponents } from "./grizzliesReportPresentation.js";
+
+test("legacy observations and advice are distinguished without model claims", () => {
+  assert.deepEqual(presentEvidence(), { label: "Rule-based option", showNumeric: false });
+  assert.deepEqual(presentEvidence(undefined, "observed"), { label: "Observed", showNumeric: false });
+});
+test("only a calibrated promoted target inside its evaluated scope can show numbers", () => {
+  const valid = { status: "promoted", modelVersion: "v1", cutoff: "2026-09-01", evaluatedScope: ["over_wicket"], target: "over_wicket", calibrated: true };
+  assert.deepEqual(presentEvidence(valid), { label: "ML estimate", showNumeric: true });
+  for (const changes of [{ status: "shadow" }, { status: "invalidated" }, { calibrated: false }, { evaluatedScope: [] }, { target: "unknown" }, { modelVersion: null }, { cutoff: null }]) {
+    assert.equal(presentEvidence({ ...valid, ...changes }).showNumeric, false);
+  }
+  assert.equal(presentEvidence({ status: "fallback" }).label, "Rule-based option");
+  assert.equal(presentEvidence({ status: "invalidated", calibrated: true }).label, "Limited evidence");
+});
+test("opposition comes from every tactical section; filters retain focal actions only once in export", () => {
+  const focal = { title: "Recovery", team: "San Ramon Grizzlies" };
+  const universal = { title: "Confirm XI" };
+  const east = { title: "East", team: "East Bay Blazers" };
+  const valley = { title: "Valley", team: "Silicon Valley Strikers" };
+  assert.deepEqual(tacticalOpponents({ bowlingPlan: [east, focal], strikeBowlers: [valley], fieldPlans: [universal] }), ["East Bay Blazers", "Silicon Valley Strikers"]);
+  const all = [focal, universal, east, valley];
+  assert.deepEqual(selectTacticalClaims(all, "East Bay Blazers"), [focal, universal, east]);
+  assert.deepEqual(selectTacticalClaims(all, "Silicon Valley Strikers", "opponent"), [valley]);
+  assert.deepEqual(selectTacticalClaims(all, undefined, "shared"), [focal, universal]);
+});

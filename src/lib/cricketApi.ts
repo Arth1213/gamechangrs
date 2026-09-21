@@ -191,7 +191,16 @@ export type CricketGrizzliesTurningPoint = {
   };
 };
 
-export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[] };
+export type LearningDisclosure = {
+  status: "fallback" | "shadow" | "promoted" | "invalidated";
+  modelVersion: string | null;
+  cutoff: string | null;
+  evaluatedScope: string[];
+  calibrated: boolean;
+  target?: string;
+  reason?: string;
+};
+export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[]; learning?: LearningDisclosure };
 export type CricketTacticalGamePlan = {
   asOfDate: string;
   rosterBasis: string;
@@ -211,6 +220,7 @@ export type CricketTacticalGamePlan = {
 };
 
 export type CricketGrizzliesMatchAnalysisResponse = {
+  learning?: LearningDisclosure;
   match: {
     matchId: number;
     sourceMatchId: string;

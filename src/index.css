@@ -4,6 +4,29 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Report-only theme: no changes to the rest of the portal or auth shell. */
+.grizzlies-report {
+  --background: 220 16% 7%;
+  --foreground: 0 0% 96%;
+  --card: 216 17% 12%;
+  --card-foreground: 0 0% 96%;
+  --muted-foreground: 218 13% 77%;
+  --border: 217 11% 24%;
+  --input: 217 11% 24%;
+  --accent: 217 11% 24%;
+  --accent-foreground: 0 0% 96%;
+  --ring: 0 0% 96%;
+  --report-perimeter: #76633e;
+  --report-brand: #ef4444;
+  background: hsl(var(--background));
+  border-color: var(--report-perimeter);
+  color: hsl(var(--foreground));
+  overflow-wrap: anywhere;
+}
+.grizzlies-report .report-brand { color: var(--report-brand); }
+.grizzlies-report [data-report-card] { box-shadow: none; }
+.grizzlies-report summary:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
+
 @layer base {
   :root {
     --background: 220 16% 7%;

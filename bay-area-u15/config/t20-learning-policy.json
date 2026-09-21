@@ -1,0 +1,1 @@
+{"version":"t20-evaluation-v1","minTrain":30,"minValidation":10,"minTest":10,"minClassCount":20,"minRelativeGain":0.05,"maxPhaseRegression":0.10,"minPhaseMatches":5,"maxECE":0.10,"seed":20260920,"bootstrapDraws":2000,"ridgeAlphas":[0.1,1,10],"logisticCs":[0.1,1,10],"developmentFolds":3,"reliabilityBins":5}

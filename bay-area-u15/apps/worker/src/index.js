@@ -61,6 +61,14 @@ async function main() {
     return;
   }
 
+  if (command === "learning-export") {
+    const { exportDataset } = require("./learning/dataset");
+    const result = await exportDataset({ snapshotPath: args.snapshot, sourceMetadataPath: args.sourceMetadata,
+      outDir: args.outDir, cutoff: args.cutoff, identityPath: args.identity, policyPath: args.policy });
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
   if (command === "probe") {
     const configPath = args.config || path.resolve(process.cwd(), "config/leagues.yaml");
     let config = null;
@@ -414,6 +422,7 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log("Local ops commands:");
+  console.log("  node apps/worker/src/index.js learning-export --snapshot /absolute/source.json --sourceMetadata /absolute/metadata.json --outDir /absolute/private/output --cutoff YYYY-MM-DD (offline, no training or publication)");
   console.log("  node apps/worker/src/index.js help");
   console.log("  node apps/worker/src/index.js probe --config config/leagues.yaml --series bay-area-usac-hub-2026");
   console.log('  node apps/worker/src/index.js probe --source cricclubs --url "https://cricclubs.com/..."');

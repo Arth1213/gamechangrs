@@ -198,9 +198,11 @@ export type LearningDisclosure = {
   evaluatedScope: string[];
   calibrated: boolean;
   target?: string;
+  phase?: string;
   reason?: string;
 };
-export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[]; learning?: LearningDisclosure };
+export type CricketTacticalForecast = { target: "over_runs" | "over_wicket" | "over_dot_fraction" | "entry_runs6" | "entry_dismissed6"; value: number; learning: LearningDisclosure; artifactHash: string };
+export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[]; learning?: LearningDisclosure; forecasts?: CricketTacticalForecast[]; playerIds?: string[]; decisionId?: string };
 export type CricketTacticalGamePlan = {
   asOfDate: string;
   rosterBasis: string;

@@ -20,6 +20,9 @@ function DecisionCards({ title, items, learning }: { title: string; items: Crick
           <CardHeader><CardTitle>{item.title}</CardTitle><div className="flex flex-wrap gap-2 pt-2"><Badge variant="outline">{presentEvidence(disclosure).label}</Badge>{item.classification ? <span className="text-xs text-muted-foreground">{item.classification.replace(/_/g, " ")}</span> : null}</div></CardHeader>
           <CardContent>
             <ul className="flex list-disc flex-col gap-2 pl-5 text-sm leading-6">{bullets.slice(0, 2).map((bullet, i) => <li key={i}>{bullet}</li>)}</ul>
+            {learning?.status !== "invalidated" && item.forecasts?.filter(f=>Number.isFinite(f.value)&&presentEvidence(f.learning).showNumeric).map(f => <p key={f.target} className="mt-3 text-sm font-medium tabular-nums">
+              {({over_runs:"Next over · runs",over_wicket:"Next over · wicket probability",over_dot_fraction:"Next over · dot-ball fraction",entry_runs6:"First six balls · runs",entry_dismissed6:"First six balls · dismissal probability"})[f.target]}: {f.target.includes("runs")?f.value.toFixed(1):`${(f.value*100).toFixed(0)}%`} <span className="font-normal text-muted-foreground">· ML estimate</span>
+            </p>)}
             <details className="mt-4 text-sm text-muted-foreground">
               <summary className={reportStyles.focus}>Evidence and alternatives</summary>
               <div className="mt-3 flex flex-col gap-3 leading-6">

@@ -1,7 +1,6 @@
 "use strict";
 
 const {
-  ANALYSIS_MODEL_VERSION,
   buildGrizzliesMatchAnalysis,
   buildGrizzliesMatchEvidence,
   calculateEvidenceChecksum,
@@ -12,6 +11,8 @@ const { loadGrizzliesPortalConfig } = require("./playerIdentityOverrides");
 const path = require("node:path");
 const { withClient } = require("../lib/db");
 const { contentHash, canonicalJson } = require("../learning/contracts");
+const { buildForecastCards, persistDecisionDrafts } = require("../learning/reportIntegration");
+const ANALYSIS_MODEL_VERSION = "t20-context-v5";
 
 const REPORT_TYPE = "grizzlies_match_analysis";
 
@@ -183,12 +184,18 @@ function buildCandidate(row, options = {}) {
   const evidence = buildGrizzliesMatchEvidence({ match, innings, batting, bowling, ballEvents, playersById });
   const analysis = buildGrizzliesMatchAnalysis({ evidence, batting, bowling });
   analysis.tacticalGamePlan = buildTacticalPlan({ opponentMatch: row, contextMatches: options.contextMatches || [], asOfDate: options.asOfDate || row.match_date, currentPlayerNames: options.currentPlayerNames });
+  const learned = buildForecastCards({rulePlan:analysis.tacticalGamePlan,scenario:options.learningScenario||null,
+    players:options.learningPlayers||[],registry:options.learningRegistry||{},history:options.learningHistory||{matches:[]},cutoff:String(options.asOfDate||row.match_date).slice(0,10)});
+  analysis.tacticalGamePlan = learned.plan; analysis.learning = learned.learning;
   evidence.checksum = calculateEvidenceChecksum({ matchChecksum: evidence.checksum, tactics: analysis.tacticalGamePlan, batting, bowling });
   return {
     seriesId: Number(row.series_id),
     matchId: Number(row.match_id),
     sourceMatchId: row.source_match_id || null,
     analysisModelVersion: ANALYSIS_MODEL_VERSION,
+    modelHashes: [...new Set(learned.decisionDrafts.map(d=>d.artifactHash))].sort(),
+    decisionContext: options.learningScenario||null,
+    decisionDrafts: learned.decisionDrafts,
     checksum: evidence.checksum,
     evidence,
     analysis,
@@ -275,6 +282,10 @@ async function persistCandidate(client, candidate) {
 }
 
 async function generateWithClient(client, options) {
+  if (options.learningScenario) {
+    const {loadSelection}=require("../learning/promotion");
+    options.learningRegistry=Object.fromEntries(await Promise.all(require("../learning/contracts").TARGETS.map(async target=>[target,await loadSelection(client,target)])));
+  }
   const rows = await loadMatchEvidenceRows(client, options);
   const contextMatches = rows.some(r => !eligibilityReason(r, options.divisionLabel)) ? await loadTacticalContext(client, options, rows) : [];
   const generated = [];
@@ -290,7 +301,13 @@ async function generateWithClient(client, options) {
       generated.push({ ...candidate, status: "dry_run" });
       continue;
     }
-    const persisted = await persistCandidate(client, candidate);
+    let persisted;
+    await client.query("BEGIN");
+    try {
+      persisted = await persistCandidate(client, candidate);
+      await persistDecisionDrafts(client,persisted,candidate);
+      await client.query("COMMIT");
+    } catch(error) {await client.query("ROLLBACK");throw error;}
     generated.push({ ...candidate, id: Number(persisted.id), reportRevisionKey:persisted.report_revision_key,
       status: persisted.reused ? "unchanged" : persisted.status, persistedStatus:persisted.status });
   }
@@ -315,6 +332,9 @@ async function generateGrizzliesMatchAnalysis(options = {}) {
     asOfDate: options.asOfDate || new Date().toISOString().slice(0,10),
     contextMatches: options.contextMatches,
     currentPlayerNames: options.currentPlayerNames,
+    learningScenario: options.learningScenario,
+    learningPlayers: options.learningPlayers,
+    learningHistory: options.learningHistory,
   };
   if (options.client) return generateWithClient(options.client, normalized);
   return withClient((client) => generateWithClient(client, normalized));

@@ -67,6 +67,13 @@ try {
     await page.screenshot({ path: path.join(evidence, `report-${width}.png`), fullPage: false });
   }
   assert.deepEqual(errors, []);
+  await page.goto(`${url}?learning=promoted`);
+  await page.getByRole("heading", { name: "Match Summary", exact: true }).waitFor();
+  assert.equal(await page.getByText("Next over · runs: 7.2",{exact:false}).count(),1);
+  assert.equal(await page.getByText("Next over · wicket probability:",{exact:false}).count(),0);
+  await page.goto(`${url}?learning=invalidated`);
+  await page.getByRole("heading", { name: "Match Summary", exact: true }).waitFor();
+  assert.equal(await page.getByText("Next over · runs:",{exact:false}).count(),0);
   const output = path.join(evidence, "report.html");
   await exportReport({ input: path.join(harness, "fixture.json"), output });
   const offline = await browser.newPage();

@@ -8,10 +8,12 @@ export const reportStyles = Object.freeze({
 export function presentEvidence(meta, kind = "rule") {
   if (kind === "observed") return { label: "Observed", showNumeric: false };
   if (!meta || meta.status === "fallback") return { label: "Rule-based option", showNumeric: false };
-  const supported = meta.status === "promoted" && meta.calibrated === true &&
+  const targets = ["over_runs", "over_wicket", "over_dot_fraction", "entry_runs6", "entry_dismissed6"];
+  const supported = meta.status === "promoted" && targets.includes(meta.target) &&
+    (!["over_wicket", "entry_dismissed6"].includes(meta.target) || meta.calibrated === true) &&
     typeof meta.modelVersion === "string" && meta.modelVersion.length > 0 &&
     typeof meta.cutoff === "string" && Number.isFinite(Date.parse(meta.cutoff)) &&
-    typeof meta.target === "string" && Array.isArray(meta.evaluatedScope) && meta.evaluatedScope.includes(meta.target);
+    ["powerplay", "middle", "death"].includes(meta.phase) && Array.isArray(meta.evaluatedScope) && meta.evaluatedScope.includes(meta.phase);
   return { label: supported ? "ML estimate" : "Limited evidence", showNumeric: supported };
 }
 

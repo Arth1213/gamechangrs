@@ -7,13 +7,15 @@ test("legacy observations and advice are distinguished without model claims", ()
   assert.deepEqual(presentEvidence(undefined, "observed"), { label: "Observed", showNumeric: false });
 });
 test("only a calibrated promoted target inside its evaluated scope can show numbers", () => {
-  const valid = { status: "promoted", modelVersion: "v1", cutoff: "2026-09-01", evaluatedScope: ["over_wicket"], target: "over_wicket", calibrated: true };
+  const valid = { status: "promoted", modelVersion: "v1", cutoff: "2026-09-01", evaluatedScope: ["middle"], phase: "middle", target: "over_wicket", calibrated: true };
   assert.deepEqual(presentEvidence(valid), { label: "ML estimate", showNumeric: true });
   for (const changes of [{ status: "shadow" }, { status: "invalidated" }, { calibrated: false }, { evaluatedScope: [] }, { target: "unknown" }, { modelVersion: null }, { cutoff: null }]) {
     assert.equal(presentEvidence({ ...valid, ...changes }).showNumeric, false);
   }
   assert.equal(presentEvidence({ status: "fallback" }).label, "Rule-based option");
   assert.equal(presentEvidence({ status: "invalidated", calibrated: true }).label, "Limited evidence");
+  assert.equal(presentEvidence({...valid,target:'over_runs',calibrated:false}).showNumeric,true);
+  assert.equal(presentEvidence({...valid,phase:'death'}).showNumeric,false);
 });
 test("opposition comes from every tactical section; filters retain focal actions only once in export", () => {
   const focal = { title: "Recovery", team: "San Ramon Grizzlies" };

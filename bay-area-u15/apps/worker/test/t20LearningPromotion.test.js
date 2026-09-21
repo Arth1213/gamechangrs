@@ -35,7 +35,14 @@ test('forged eligible flag, corrupt artifact and missing parity never promote',a
 });
 test('invalidation suppresses selected run immediately; reviewed rollback preserves history',async()=>{
  await seed('new',4);await promoteTarget(db.client,{runKey:'new',target:'over_runs',actor:'operator',reason:'test'});
+ const {safeLearningView}=require('../../api/src/services/learningReportView');
+ const selected=await loadSelection(db.client,'over_runs');
+ const learning={status:'promoted',modelVersion:'new',cutoff:'2025-09-19',phase:'middle',evaluatedScope:['middle'],calibrated:false,target:'over_runs'};
+ const stored={tacticalGamePlan:{bowlingPlan:[{title:'QA',learning,forecasts:[{target:'over_runs',value:7,artifactHash:selected.artifactHash,learning}]}]}};
+ assert.equal((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan[0].forecasts[0].value,7);
  await repo.appendRunEvent({eventKey:'correction',runKey:'new',kind:'invalidated',payload:{matchId:'4'}});
+ assert.equal((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan[0].forecasts,undefined);
+ assert.equal(stored.tacticalGamePlan.bowlingPlan[0].forecasts[0].value,7);
  assert.equal(await loadSelection(db.client,'over_runs'),null);
  await assert.rejects(promoteTarget(db.client,{runKey:'new',target:'over_runs',actor:'operator',reason:'test'}),/invalidated/);
  await rollbackTarget(db.client,{family:'t20-v1',target:'over_runs',priorRunKey:'good',actor:'operator',reason:'restore reviewed incumbent'});

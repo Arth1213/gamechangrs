@@ -170,7 +170,7 @@ function selectVisibleGrizzliesReportRow(rows) {
 function resolveGrizzliesMatchSummary(reportRow, fallbackInput) {
   const modelVersion = normalizePortalText(reportRow?.analysis_model_version || reportRow?.analysisModelVersion);
   const storedSummary = normalizePortalText(reportRow?.analysis_json?.matchSummary || reportRow?.analysis?.matchSummary);
-  return /^t20-context-v[234]$/.test(modelVersion) && storedSummary
+  return /^t20-context-v[2345]$/.test(modelVersion) && storedSummary
     ? storedSummary
     : buildGrizzliesMatchSummary(fallbackInput);
 }
@@ -461,6 +461,8 @@ async function getGrizzliesMatchAnalysis(matchId) {
       publishedAt: row.published_at || null,
     };
     response.matchSummary = resolveGrizzliesMatchSummary(row, response);
+    const safeView = await require("./learningReportView").safeLearningView(client,response.analysis);
+    response.analysis = safeView.analysis; response.learning = safeView.learning;
     return response;
   }));
 }

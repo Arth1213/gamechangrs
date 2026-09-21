@@ -7,9 +7,10 @@ import { z } from "zod";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const text = z.string(), number = z.number().finite();
-const learning = z.object({ status: z.enum(["fallback", "shadow", "promoted", "invalidated"]), modelVersion: text.nullable(), cutoff: text.nullable(), evaluatedScope: z.array(text), calibrated: z.boolean(), target: text.optional(), reason: text.optional() });
+const learning = z.object({ status: z.enum(["fallback", "shadow", "promoted", "invalidated"]), modelVersion: text.nullable(), cutoff: text.nullable(), evaluatedScope: z.array(text), calibrated: z.boolean(), target: text.optional(), phase: text.optional(), reason: text.optional() });
 const claim = z.object({ team: text.optional(), statement: text.optional(), confidence: text.optional() });
-const tactic = z.object({ title: text, observation: text, action: text, team: text.optional(), confidence: text.optional(), evidenceRefs: z.array(text), classification: text.optional(), bullets: z.array(text).optional(), learning: learning.optional() });
+const forecast = z.object({target:z.enum(["over_runs","over_wicket","over_dot_fraction","entry_runs6","entry_dismissed6"]),value:z.number().finite(),learning,artifactHash:text});
+const tactic = z.object({ title: text, observation: text, action: text, team: text.optional(), confidence: text.optional(), evidenceRefs: z.array(text), classification: text.optional(), bullets: z.array(text).optional(), learning: learning.optional(), forecasts:z.array(forecast).optional(),playerIds:z.array(text).optional(),decisionId:text.optional() });
 const claims = z.array(tactic).default([]);
 const plan = z.object({ asOfDate: text, rosterBasis: text.optional(), sourceMatchIds: z.array(number), bowlingPlan: claims, strikeBowlers: claims, dotBallPressure: claims, phaseBattingThreats: claims, battingScenarios: claims, matchPassages: claims, fieldPlans: claims, oppositionBowling: claims, partnershipDefinition: text, partnershipPlans: claims, limitations: z.array(text), directMatchups: z.array(z.object({ team: text, batter: text, bowler: text, runs: number, balls: number, wickets: number, strikeRate: number, confidence: text })).default([]) });
 // This is deliberately a rendering allowlist, not a serializer for an API session.

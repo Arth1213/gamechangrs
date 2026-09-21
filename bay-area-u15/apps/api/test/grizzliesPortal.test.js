@@ -182,6 +182,8 @@ test("portal lists every West fixture but exposes analysis only for reviewed fac
   assert.equal(fixtures.length, 3);
   assert.deepEqual(fixtures.map((fixture) => fixture.matchId), [42, 43, 45]);
   assert.equal(fixtures[0].report.path, "/analytics/grizzlies/2026/matches/42");
+  assert.equal(fixtures[0].report.reportId, null);
+  assert.equal(fixtures[0].report.revisionKey, null);
   assert.equal(fixtures[1].report.path, null);
   assert.equal(fixtures[2].report.path, null);
   assert.equal(isGrizzliesMatchAnalysisAvailable(fixtures[0]), true);

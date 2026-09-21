@@ -96,6 +96,7 @@ class FakeClient {
       return { rows: this.rows, rowCount: this.rows.length };
     }
     if (text.includes("grizzlies-match-analysis:upsert")) {
+      if (this.stored?.report_revision_key === params[9]) return { rows: [], rowCount: 0 };
       this.writes.push({ sql: text, params });
       const row = this.rows.find((item) => Number(item.match_id) === Number(params[1]));
       if (row) {
@@ -103,10 +104,16 @@ class FakeClient {
         row.existing_v2_status = "generated";
       }
       this.reports.push({ matchId: Number(params[1]), model: params[3], status: "generated", checksum: params[5] });
-      return { rows: [{ id: 99, status: "generated" }], rowCount: 1 };
+      this.stored = { id: 99, status: "generated", source_data_checksum: params[5], analysis_model_version: params[3], evidence_json: JSON.parse(params[6]), analysis_json: JSON.parse(params[7]), report_revision_key: params[9] };
+      return { rows: [this.stored], rowCount: 1 };
     }
+    if (text.includes("grizzlies-match-analysis:revision")) return { rows: [this.stored] };
+    if (text.includes("grizzlies-match-analysis:lookup")) {
+      return { rows: [{ id: 99, series_id: 7, match_id: 2376, report_type: "grizzlies_match_analysis" }] };
+    }
+    if (text.includes("grizzlies-match-analysis:advisory")) return { rows: [] };
     if (text.includes("grizzlies-match-analysis:lock")) {
-      return { rows: [{ id: 99, series_id: 7, match_id: Number(params[0]), report_type: "grizzlies_match_analysis", status: this.targetStatus || "generated" }], rowCount: 1 };
+      return { rows: [{ id: 99, series_id: 7, match_id: 2376, report_type: "grizzlies_match_analysis", status: this.targetStatus || "generated" }], rowCount: 1 };
     }
     if (text.includes("grizzlies-match-analysis:review")) {
       this.targetStatus = "reviewed";

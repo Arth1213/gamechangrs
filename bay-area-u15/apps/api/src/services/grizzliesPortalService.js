@@ -222,6 +222,8 @@ function mapGrizzliesWestFixtures(rows) {
         report: {
           status: reportStatus,
           path: null,
+          reportId: Number(row.report_id) || null,
+          revisionKey: normalizePortalText(row.report_revision_key) || null,
           analysisModelVersion: normalizePortalText(row.analysis_model_version || row.analysisModelVersion) || null,
         },
       };
@@ -255,6 +257,8 @@ async function loadGrizzliesWestFixtures(config) {
           mrs.analytics_status,
           (select count(*)::int from public.ball_event be where be.match_id = m.id) as ball_event_count,
           report.status as report_status,
+          report.id as report_id,
+          report.report_revision_key,
           report.analysis_model_version
         from public.match m
         join public.team t1 on t1.id = m.team1_id
@@ -262,7 +266,7 @@ async function loadGrizzliesWestFixtures(config) {
         join public.division d on d.id = m.division_id
         left join public.match_refresh_state mrs on mrs.match_id = m.id
         left join lateral (
-          select candidate.status, candidate.analysis_model_version
+          select candidate.id, candidate.report_revision_key, candidate.status, candidate.analysis_model_version
           from public.grizzlies_match_analysis_report candidate
           where candidate.match_id = m.id
             and candidate.series_id = m.series_id
@@ -319,6 +323,8 @@ async function getGrizzliesMatchAnalysis(matchId) {
           t1.display_name as home_team,
           t2.display_name as away_team,
           report.status as report_status,
+          report.id as report_id,
+          report.report_revision_key,
           report.analysis_model_version,
           report.evidence_json,
           report.analysis_json,
@@ -422,6 +428,8 @@ async function getGrizzliesMatchAnalysis(matchId) {
         resultText: normalizePortalText(row.result_text) || null,
       },
       reportStatus: normalizePortalText(row.report_status),
+      reportId: Number(row.report_id),
+      revisionKey: normalizePortalText(row.report_revision_key),
       analysisModelVersion: normalizePortalText(row.analysis_model_version) || "legacy-v1",
       evidence: row.evidence_json || {},
       analysis: row.analysis_json || {},

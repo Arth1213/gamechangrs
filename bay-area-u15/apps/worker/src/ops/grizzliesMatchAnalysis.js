@@ -10,7 +10,8 @@ const { normalizePersistedBallEvents } = require("../analytics/t20MatchIntellige
 const { buildTacticalPlan, normalizeRunEvidence } = require("../analytics/t20TacticalIntelligence");
 const { loadGrizzliesPortalConfig } = require("./playerIdentityOverrides");
 const path = require("node:path");
-const { withClient, withTransaction } = require("../lib/db");
+const { withClient } = require("../lib/db");
+const { contentHash, canonicalJson } = require("../learning/contracts");
 
 const REPORT_TYPE = "grizzlies_match_analysis";
 
@@ -138,6 +139,7 @@ async function loadMatchEvidenceRows(client, { seriesConfigKey, matchIds }) {
           and report.match_id = m.id
           and report.report_type = $3
           and report.analysis_model_version = $4
+        order by report.generated_at desc nulls last, report.id desc
         limit 1
       ) existing_v2 on true
       where config.config_key = $1
@@ -222,8 +224,12 @@ async function loadTacticalContext(client, options, targetRows) {
 }
 
 async function persistCandidate(client, candidate) {
+  const version = candidate.analysisModelVersion || ANALYSIS_MODEL_VERSION;
+  const revisionKey = contentHash({version, checksum:candidate.checksum,
+    modelHashes:candidate.modelHashes || [], decisionContext:candidate.decisionContext || null,
+    evidence:candidate.evidence, analysis:candidate.analysis});
   const metadata = {
-    analysisModelVersion: ANALYSIS_MODEL_VERSION,
+    analysisModelVersion: version,
     generator: "worker/grizzliesMatchAnalysis",
     generatedAt: new Date().toISOString(),
   };
@@ -240,35 +246,32 @@ async function persistCandidate(client, candidate) {
         evidence_json,
         analysis_json,
         generation_metadata,
-        generated_at
-      ) values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, now())
-      on conflict (series_id, match_id, report_type, analysis_model_version)
-      do update set
-        status = 'generated',
-        source_data_checksum = excluded.source_data_checksum,
-        evidence_json = excluded.evidence_json,
-        analysis_json = excluded.analysis_json,
-        generation_metadata = excluded.generation_metadata,
-        failure_reason = null,
-        generated_at = now(),
-        reviewed_at = null,
-        published_at = null,
-        updated_at = now()
-      returning id, status
+        generated_at,
+        report_revision_key
+      ) values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb, $9::jsonb, now(), $10)
+      on conflict (series_id, match_id, report_type, report_revision_key) do nothing
+      returning *
     `,
     [
       candidate.seriesId,
       candidate.matchId,
       REPORT_TYPE,
-      ANALYSIS_MODEL_VERSION,
+      version,
       "generated",
       candidate.checksum,
       JSON.stringify(candidate.evidence),
       JSON.stringify(candidate.analysis),
       JSON.stringify(metadata),
+      revisionKey,
     ],
   );
-  return result.rows[0] || { status: "generated" };
+  const stored = result.rows[0] || (await client.query(`/* grizzlies-match-analysis:revision */
+    select * from public.grizzlies_match_analysis_report where series_id=$1 and match_id=$2 and report_type=$3 and report_revision_key=$4`,
+    [candidate.seriesId,candidate.matchId,REPORT_TYPE,revisionKey])).rows[0];
+  if (!stored || stored.source_data_checksum !== candidate.checksum ||
+      stored.analysis_model_version !== version || canonicalJson(stored.evidence_json) !== canonicalJson(candidate.evidence) ||
+      canonicalJson(stored.analysis_json) !== canonicalJson(candidate.analysis)) throw new Error("immutable_report_revision_conflict");
+  return {...stored, reused:!result.rows.length};
 }
 
 async function generateWithClient(client, options) {
@@ -287,12 +290,9 @@ async function generateWithClient(client, options) {
       generated.push({ ...candidate, status: "dry_run" });
       continue;
     }
-    if (row.existing_v2_checksum === candidate.checksum) {
-      generated.push({ ...candidate, status: "unchanged", persistedStatus: row.existing_v2_status || null });
-      continue;
-    }
     const persisted = await persistCandidate(client, candidate);
-    generated.push({ ...candidate, id: Number(persisted.id) || null, status: persisted.status || "generated" });
+    generated.push({ ...candidate, id: Number(persisted.id), reportRevisionKey:persisted.report_revision_key,
+      status: persisted.reused ? "unchanged" : persisted.status, persistedStatus:persisted.status });
   }
   return {
     seriesConfigKey: options.seriesConfigKey,
@@ -323,16 +323,24 @@ async function generateGrizzliesMatchAnalysis(options = {}) {
 async function transitionWithClient(client, options) {
   await client.query("BEGIN");
   try {
-    const locked = await client.query(
+    const lookup = await client.query(
       `
-        /* grizzlies-match-analysis:lock */
-        select id, series_id, match_id, report_type, status
+        /* grizzlies-match-analysis:lookup */
+        select id, series_id, match_id, report_type, status, reviewed_at
         from public.grizzlies_match_analysis_report
-        where match_id = $1 and analysis_model_version = $2 and report_type = $3
-        for update
+        where report_type=$3 and (($4::bigint is not null and id=$4)
+          or ($4::bigint is null and match_id=$1 and analysis_model_version=$2))
       `,
-      [options.matchId, options.analysisModelVersion, REPORT_TYPE],
+      [options.matchId, options.analysisModelVersion, REPORT_TYPE, options.reportId],
     );
+    if (lookup.rows.length > 1) throw new Error("Multiple report revisions exist; specify reportId.");
+    const found = lookup.rows[0];
+    if (!found) throw new Error("The requested Grizzlies match report was not found.");
+    // Lock the match before rows: two publishes of different revisions must
+    // not lock each other's target and deadlock while superseding.
+    await client.query("/* grizzlies-match-analysis:advisory */ select pg_advisory_xact_lock(hashtextextended($1,0))",
+      [`grizzlies:${found.series_id}:${found.match_id}`]);
+    const locked = await client.query("/* grizzlies-match-analysis:lock */ select * from public.grizzlies_match_analysis_report where id=$1 for update",[found.id]);
     const target = locked.rows[0];
     if (!target) throw new Error("The requested Grizzlies match report was not found.");
     let result;
@@ -352,17 +360,17 @@ async function transitionWithClient(client, options) {
         [target.id, options.reviewerUserId],
       );
     } else {
-      if (target.status !== "reviewed") throw new Error(`Cannot publish report from status ${target.status}.`);
+      if (options.action === "rollback" ? target.status !== "superseded" || !target.reviewed_at : target.status !== "reviewed") throw new Error(`Cannot ${options.action} report from status ${target.status}.`);
       await client.query(
         `
           /* grizzlies-match-analysis:supersede */
           update public.grizzlies_match_analysis_report
           set status = 'superseded', updated_at = now()
           where series_id = $1 and match_id = $2 and report_type = $3
-            and analysis_model_version <> $4
-            and status in ('reviewed', 'published')
+            and id <> $4
+            and status = 'published'
         `,
-        [target.series_id, target.match_id, target.report_type, options.analysisModelVersion],
+        [target.series_id, target.match_id, target.report_type, target.id],
       );
       result = await client.query(
         `
@@ -389,48 +397,19 @@ async function transitionWithClient(client, options) {
 async function reviewGrizzliesMatchAnalysis(options = {}) {
   if (!String(options.reviewerUserId || "").trim()) throw new Error("reviewerUserId is required.");
   const matchId = Number(options.matchId);
-  if (!Number.isInteger(matchId) || matchId <= 0) throw new Error("A valid matchId is required.");
+  const reportId = options.reportId == null ? null : Number(options.reportId);
+  if (reportId !== null ? !Number.isSafeInteger(reportId) || reportId <= 0 : !Number.isSafeInteger(matchId) || matchId <= 0) throw new Error("A valid reportId or matchId is required.");
   const action = String(options.action || "").toLowerCase();
-  if (!new Set(["review", "publish"]).has(action)) throw new Error("action must be review or publish.");
+  if (!new Set(["review", "publish", "rollback"]).has(action)) throw new Error("action must be review, publish or rollback.");
   const normalized = {
-    matchId,
+    matchId: Number.isSafeInteger(matchId) ? matchId : null,
+    reportId,
     analysisModelVersion: String(options.analysisModelVersion || ANALYSIS_MODEL_VERSION),
     action,
     reviewerUserId: String(options.reviewerUserId).trim(),
   };
   if (options.client) return transitionWithClient(options.client, normalized);
-  return withTransaction(async (client) => {
-    const locked = await client.query(
-      `
-        /* grizzlies-match-analysis:lock */
-        select id, series_id, match_id, report_type, status
-        from public.grizzlies_match_analysis_report
-        where match_id = $1 and analysis_model_version = $2 and report_type = $3
-        for update
-      `,
-      [normalized.matchId, normalized.analysisModelVersion, REPORT_TYPE],
-    );
-    const target = locked.rows[0];
-    if (!target) throw new Error("The requested Grizzlies match report was not found.");
-    if (action === "review") {
-      if (target.status !== "generated") throw new Error(`Cannot review report from status ${target.status}.`);
-      const result = await client.query(
-        `/* grizzlies-match-analysis:review */ update public.grizzlies_match_analysis_report set status = 'reviewed', reviewed_at = now(), generation_metadata = generation_metadata || jsonb_build_object('reviewedBy', $2::text), updated_at = now() where id = $1 returning id, status`,
-        [target.id, normalized.reviewerUserId],
-      );
-      return { id: Number(result.rows[0]?.id) || null, status: result.rows[0]?.status || null };
-    }
-    if (target.status !== "reviewed") throw new Error(`Cannot publish report from status ${target.status}.`);
-    await client.query(
-      `/* grizzlies-match-analysis:supersede */ update public.grizzlies_match_analysis_report set status = 'superseded', updated_at = now() where series_id = $1 and match_id = $2 and report_type = $3 and analysis_model_version <> $4 and status in ('reviewed', 'published')`,
-      [target.series_id, target.match_id, target.report_type, normalized.analysisModelVersion],
-    );
-    const result = await client.query(
-      `/* grizzlies-match-analysis:publish */ update public.grizzlies_match_analysis_report set status = 'published', published_at = now(), generation_metadata = generation_metadata || jsonb_build_object('publishedBy', $2::text), updated_at = now() where id = $1 returning id, status`,
-      [target.id, normalized.reviewerUserId],
-    );
-    return { id: Number(result.rows[0]?.id) || null, status: result.rows[0]?.status || null };
-  });
+  return withClient(client => transitionWithClient(client, normalized));
 }
 
 module.exports = {
@@ -438,6 +417,7 @@ module.exports = {
   REPORT_TYPE,
   loadMatchEvidenceRows,
   buildCandidate,
+  persistCandidate,
   generateGrizzliesMatchAnalysis,
   reviewGrizzliesMatchAnalysis,
 };

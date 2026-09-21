@@ -154,6 +154,7 @@ async function main() {
 
   if (command === "review-grizzlies-match-analysis") {
     const result = await reviewGrizzliesMatchAnalysis({
+      reportId: args.reportId || args["report-id"],
       matchId: args.matchId || args["match-id"],
       analysisModelVersion: args.model,
       action: args.action,
@@ -445,7 +446,7 @@ function printHelp() {
   console.log("  node apps/worker/src/index.js process-queue --limit 1");
   console.log("  node apps/worker/src/index.js process-manual-refresh-queue --limit 1");
   console.log("  node apps/worker/src/index.js generate-grizzlies-match-analysis --series <config-key> --division West --dryRun");
-  console.log("  node apps/worker/src/index.js review-grizzlies-match-analysis --matchId <id> --model t20-context-v2 --action review|publish --reviewerUserId <uuid>");
+  console.log("  node apps/worker/src/index.js review-grizzlies-match-analysis --reportId <id> --action review|publish|rollback --reviewerUserId <uuid>");
   console.log("");
   console.log("Runbooks:");
   console.log("  ops_runbook_new_series.md");

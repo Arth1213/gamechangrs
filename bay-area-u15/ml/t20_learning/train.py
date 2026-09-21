@@ -90,7 +90,7 @@ def train_dataset(dataset,policy):
     validate_dataset(dataset)
     rows=[r for r in dataset['rows'] if r['split']=='train'];names=dataset['manifest']['featureNames']
     if not rows: raise ValueError('empty_training_block')
-    targets={};metrics={}
+    targets={};metrics={};support={}
     for target in TARGETS:
         usable=[r for r in rows if target in r['targets']]
         reg,calibrator,folds=choose_regularization(usable,target,names,policy)
@@ -100,6 +100,10 @@ def train_dataset(dataset,policy):
                 'regularization':reg,'folds':folds,'exploratory':folds==0,'baseline':baseline}
         if pipeline is not None:
             a=artifact_from_pipeline(pipeline,target,names);a['calibrator']=calibrator;targets[target]=a
+            support[target]={}
+            for name in names:
+                values=[float(r['features'][name]) for r in usable if r['features'].get(name) is not None]
+                support[target][name]=[min(values),max(values)] if values else None
             raw=[predict_artifact(a,r['features'],raw=True) for r in usable];low,high=a['clip']
             metric['rawPredictionRange']=[min(raw),max(raw)]
             metric['outOfBoundCount']=sum((low is not None and p<low) or (high is not None and p>high) for p in raw)
@@ -107,7 +111,7 @@ def train_dataset(dataset,policy):
     manifest=dataset['manifest']
     artifact={'family':'t20-v1','datasetHash':dataset['datasetHash'],'policyHash':manifest['policyHash'],
               'identityVersion':manifest['identityVersion'],'featureVersion':manifest['featureVersion'],
-              'trainCutoff':max(r['date'] for r in rows),'targets':targets,'seed':policy['seed'],
+              'trainCutoff':max(r['date'] for r in rows),'targets':targets,'support':support,'seed':policy['seed'],
               'software':{'python':platform.python_version(),**{k:version(k) for k in ('scikit-learn','numpy','scipy','joblib','threadpoolctl')}},
               'config':{'regularization':{k:v['regularization'] for k,v in metrics.items()},'developmentFolds':policy['developmentFolds']}}
     return artifact,{'datasetHash':dataset['datasetHash'],'policyHash':manifest['policyHash'],'targets':metrics,'status':'shadow'}
@@ -120,6 +124,11 @@ def main():
     dataset=json.loads(Path(args.dataset).read_text());policy=json.loads(Path(args.policy).read_text())
     artifact,metrics=train_dataset(dataset,policy)
     write_private(Path(args.output)/'artifact.json',artifact);write_private(Path(args.output)/'metrics.json',metrics)
+    parity={}
+    for target,a in artifact['targets'].items():
+        examples=[r['features'] for r in dataset['rows'] if r['split']=='train' and target in r['targets']][:3]+[{}]
+        parity[target]=[{'features':f,'expected':predict_artifact(a,f)} for f in examples]
+    write_private(Path(args.output)/'parity.json',parity)
     print(json.dumps({'status':'shadow','targets':{k:v['status'] for k,v in metrics['targets'].items()}}))
 
 if __name__=='__main__': main()

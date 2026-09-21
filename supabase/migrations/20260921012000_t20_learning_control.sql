@@ -22,4 +22,26 @@ alter table public.t20_evaluation_receipt enable row level security;
 revoke all on public.t20_evaluation_reservation,public.t20_evaluation_receipt from public,anon,authenticated;
 grant select,insert,update on public.t20_evaluation_reservation to service_role;
 grant select,insert on public.t20_evaluation_receipt to service_role;
+create table public.t20_model_registry (
+ family text not null, target text not null check(target in ('over_runs','over_wicket','over_dot_fraction','entry_runs6','entry_dismissed6')),
+ run_key text not null references public.t20_model_run(run_key),
+ selected_at timestamptz not null default now(), actor text not null,
+ primary key(family,target)
+);
+create index t20_registry_run on public.t20_model_registry(run_key);
+create table public.t20_model_selection_event (
+ id uuid primary key default gen_random_uuid(),family text not null,target text not null,
+ run_key text not null references public.t20_model_run(run_key),
+ previous_run_key text references public.t20_model_run(run_key),
+ action text not null check(action in ('promote','rollback')),actor text not null,reason text not null,created_at timestamptz not null default now()
+);
+create index t20_selection_run on public.t20_model_selection_event(run_key);
+create index t20_selection_previous on public.t20_model_selection_event(previous_run_key);
+create trigger t20_selection_immutable before update or delete on public.t20_model_selection_event
+ for each row execute function public.t20_reject_mutation();
+alter table public.t20_model_registry enable row level security;
+alter table public.t20_model_selection_event enable row level security;
+revoke all on public.t20_model_registry,public.t20_model_selection_event from public,anon,authenticated;
+grant select,insert,update on public.t20_model_registry to service_role;
+grant select,insert on public.t20_model_selection_event to service_role;
 commit;

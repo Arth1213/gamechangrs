@@ -1,6 +1,7 @@
 "use strict";
 const {spawn}=require('node:child_process'),fs=require('node:fs/promises'),path=require('node:path');
 const {contentHash}=require('./contracts');
+const {validateRunArtifact,predictTarget}=require('./inference');
 const ML_DIR=path.resolve(__dirname,'../../../../ml');
 async function runTrainer({datasetPath,policyPath,outDir,pythonPath=path.join(ML_DIR,'.venv/bin/python'),timeoutMs=900000}){
  if(![datasetPath,policyPath,outDir,pythonPath].every(p=>typeof p==='string'&&path.isAbsolute(p)))throw new Error('absolute_trainer_paths_required');
@@ -23,7 +24,13 @@ async function runTrainer({datasetPath,policyPath,outDir,pythonPath=path.join(ML
  const artifact=JSON.parse(await fs.readFile(artifactPath));
  if(artifact.datasetHash!==dataset.datasetHash||artifact.policyHash!==dataset.manifest.policyHash)throw new Error('trainer_provenance_mismatch');
  const artifactHash=contentHash(artifact);
+ validateRunArtifact(artifact,artifactHash,{identityVersion:dataset.manifest.identityVersion});
+ const parity=JSON.parse(await fs.readFile(path.join(outDir,'parity.json')));
+ for(const [target,a] of Object.entries(artifact.targets)){
+  if(!Array.isArray(parity[target])||parity[target].length<2)throw new Error('missing_trainer_parity');
+  for(const row of parity[target])if(!Number.isFinite(row.expected)||Math.abs(predictTarget(a,row.features).value-row.expected)>1e-8)throw new Error('trainer_parity_failed');
+ }
  await fs.writeFile(path.join(outDir,'artifact-hash.json'),JSON.stringify({artifactHash}),{mode:0o600,flag:'wx'});
- return {artifactPath,metricsPath,artifactHash,exitCode};
+ return {artifactPath,metricsPath,artifactHash,parityPassed:true,exitCode};
 }
 module.exports={runTrainer};

@@ -63,6 +63,7 @@ def test_training_deterministic_and_no_holdout_transform_or_label_leakage():
     b,mb=train_dataset(changed,policy())
     assert a==b and ma==mb
     assert a['targets']['over_runs']['mean'][0]==29.5
+    assert a['support']['over_runs']['score']==[0.,59.]
     assert ma['targets']['over_runs']['folds']==3
 
 def test_forbidden_split_overlap_rejected():

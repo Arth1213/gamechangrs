@@ -11,6 +11,7 @@ node_modules
 .worktrees/
 dist
 dist-ssr
+artifacts/reports/
 *.local
 *.env
 bay-area-u15/storage/

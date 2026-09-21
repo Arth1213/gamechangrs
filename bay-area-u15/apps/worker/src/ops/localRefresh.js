@@ -282,6 +282,7 @@ async function refreshSeries(options = {}) {
       }
     }
 
+    await enqueueAfterValidation(options, summary, logger);
     summary.status = summary.deferredMatchCount ? "completed-with-deferred" : "completed";
     return summary;
   } catch (error) {
@@ -291,6 +292,16 @@ async function refreshSeries(options = {}) {
       error.refreshSummary = summary;
     }
     throw error;
+  }
+}
+
+async function enqueueAfterValidation(options, summary, logger) {
+  if (!(summary.pipeline?.processedMatchCount > 0) || summary.validation?.publishReady !== true || typeof options.operations?.enqueueLearning !== "function") return;
+  try {
+    summary.learning = await options.operations.enqueueLearning({seriesKey:options.series.slug,matchIds:(summary.candidates||[]).map(c=>c.matchId),validation:summary.validation});
+  } catch (_) {
+    summary.learning = {queued:false,reason:"enqueue_failed",retryRequired:true};
+    logger("[learning] enqueue failed; ingestion retained; rerun validated enqueue");
   }
 }
 
@@ -325,4 +336,5 @@ module.exports = {
   refreshSeries,
   refreshSingleMatch,
   runDownstreamOperations,
+  enqueueAfterValidation,
 };

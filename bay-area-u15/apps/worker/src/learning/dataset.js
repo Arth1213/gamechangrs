@@ -13,7 +13,7 @@ function buildDataset({matches,identityVersion,featureVersion,cutoff,policy=requ
  const rows=replay.rows.map(r=>({...r,split:partition.trainDates.includes(r.date)?"train":partition.validationDates.includes(r.date)?"validation":"test"}));
  const included=ordered.filter(m=>m.date<=cutoff);
  const manifest={schemaVersion:1,normalizerVersion:NORMALIZER_VERSION,identityVersion,featureVersion,featureNames:FEATURE_NAMES,targets:TARGET_DEFINITIONS,cutoff,modes:[...new Set(included.map(m=>m.mode))].sort(),
-  policy,policyHash:contentHash(policy),split:partition,sourceRevisions:included.map(m=>({matchId:m.matchId,date:m.date,revision:m.sourceRevision,availableAt:m.availableAt,seriesKey:m.seriesKey})),
+  policy,policyHash:contentHash(policy),split:partition,sourceRevisions:included.map(m=>({matchId:m.matchId,date:m.date,revision:m.sourceRevision,availableAt:m.availableAt,seriesKey:m.seriesKey,...(m.rawRevision?{rawRevision:m.rawRevision}:{})})),
   coverage:{...sourceAudit,acceptedMatches:included.length,acceptedInnings:included.reduce((n,m)=>n+m.innings.length,0),trainingMatches:new Set(rows.map(r=>r.matchId)).size,overExamples:rows.filter(r=>r.task==="over").length,entryExamples:rows.filter(r=>r.task==="entry").length,verifiedPlayers:new Set(rows.map(r=>r.playerKey)).size},
   exclusions:replay.exclusions.sort((a,b)=>canonicalJson(a).localeCompare(canonicalJson(b)))};
  return {datasetHash:contentHash({manifest,rows}),manifest,rows};
@@ -37,8 +37,8 @@ async function exportDataset({snapshotPath,sourceMetadataPath,outDir,cutoff,iden
  const identity=JSON.parse(await fs.readFile(identityPath)),policy=JSON.parse(await fs.readFile(policyPath));
  const matches=[],sourceExclusions=[],sourceRevisions=[];
  for(const r of [...raw].sort((a,b)=>String(a.match_id).localeCompare(String(b.match_id)))){
-  const n=normalizeLearningMatch(r,{identityMap:identity.reviewed,playerSources:metadata.playerSources,seriesKeys:metadata.seriesKeys,availableAt:metadata.fetchedAt,mode:"retrospective"});
-  if(n.match)matches.push(n.match);sourceExclusions.push(...n.exclusions);
+  const n=normalizeLearningMatch(r,{identityMap:identity.reviewed,playerSources:metadata.playerSources,seriesKeys:metadata.seriesKeys,availableAt:metadata.availableAt?.[String(r.match_id)]||metadata.fetchedAt,mode:"retrospective"});
+  if(n.match){if(metadata.rawRevisions?.[String(r.match_id)])n.match.rawRevision=metadata.rawRevisions[String(r.match_id)];matches.push(n.match);}sourceExclusions.push(...n.exclusions);
   sourceRevisions.push({matchId:String(r.match_id),revision:contentHash(r)});
  }
  const sourceAudit={rawCandidateMatches:raw.length,rawCandidateEvents:raw.reduce((n,r)=>n+(r.ball_events_json||[]).length,0),rawCandidateInnings:raw.reduce((n,r)=>n+(r.innings_json||[]).length,0),sourceExclusions,allSourceRevisions:sourceRevisions,identityMapHash:contentHash(identity),playerMetadataHash:contentHash(metadata.playerSources)};

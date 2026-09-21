@@ -69,6 +69,15 @@ async function main() {
     return;
   }
 
+  if (command === "learning-worker") {
+    const stop = new AbortController();
+    const onStop = () => stop.abort();
+    process.once("SIGTERM", onStop); process.once("SIGINT", onStop);
+    try { console.log(JSON.stringify(await require("./learning/runner").runLearningWorker({once:parseBooleanArg(args.once,false),signal:stop.signal}))); }
+    finally { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
+    return;
+  }
+
   if (command === "probe") {
     const configPath = args.config || path.resolve(process.cwd(), "config/leagues.yaml");
     let config = null;
@@ -170,6 +179,12 @@ async function main() {
   const outDir = path.resolve(process.cwd(), "storage/exports", series.slug || "series");
   ensureDir(outDir);
 
+  if (command === "learning-enqueue") {
+    const validation = await validateSeries({series,configPath,log:console.log});
+    const result = await require("./learning/runtimeAdapters").enqueueFromDatabase({seriesKey:series.slug,validation,reason:args.reason || "manual",validatedExportPath:args["validated-export"]});
+    console.log(JSON.stringify(result)); return;
+  }
+
   if (command === "refresh-series") {
     const summaryPath = path.join(outDir, "series_refresh_summary.json");
     try {
@@ -190,6 +205,7 @@ async function main() {
           runLeagueThreatScoring,
           runPlayerIntelligence,
           validateSeries,
+          enqueueLearning: require("./learning/runtimeAdapters").enqueueFromDatabase,
         },
         log: (message) => console.log(message),
       });
@@ -224,6 +240,7 @@ async function main() {
           runLeagueThreatScoring,
           runPlayerIntelligence,
           validateSeries,
+          enqueueLearning: require("./learning/runtimeAdapters").enqueueFromDatabase,
         },
         log: (message) => console.log(message),
       });

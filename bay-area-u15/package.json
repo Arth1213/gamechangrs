@@ -2,6 +2,8 @@
   "scripts": {
     "test": "node --test apps/worker/test/*.test.js",
     "ops:help": "node apps/worker/src/index.js help",
+    "learning:worker": "node apps/worker/src/index.js learning-worker",
+    "learning:once": "node apps/worker/src/index.js learning-worker --once",
     "ops:doctor": "node scripts/opsDoctor.js",
     "ops:probe": "node apps/worker/src/index.js probe --config config/leagues.yaml",
     "ops:register": "node apps/worker/src/index.js register --config config/leagues.yaml",

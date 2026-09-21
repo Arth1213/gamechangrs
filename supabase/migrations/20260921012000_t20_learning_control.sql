@@ -44,4 +44,32 @@ alter table public.t20_model_selection_event enable row level security;
 revoke all on public.t20_model_registry,public.t20_model_selection_event from public,anon,authenticated;
 grant select,insert,update on public.t20_model_registry to service_role;
 grant select,insert on public.t20_model_selection_event to service_role;
+create table public.t20_learning_family (
+ family text primary key, last_dataset_hash text, trained_match_ids text[] not null default '{}',
+ lease_owner text,lease_expires_at timestamptz,fencing_token bigint not null default 0,heartbeat_at timestamptz
+);
+create table public.t20_learning_source (
+ series_key text not null,match_id text not null,revision text not null,
+ available_at timestamptz not null default now(),primary key(series_key,match_id)
+);
+create table public.t20_learning_job (
+ id bigint generated always as identity primary key,family text not null references public.t20_learning_family(family),
+ source_revision_key text not null,reason text not null check(reason in ('ingestion','manual','correction')),
+ payload jsonb not null,status text not null default 'pending' check(status in ('pending','running','retry','complete','failed')),
+ attempts integer not null default 0,lease_owner text,lease_expires_at timestamptz,fencing_token bigint,
+ available_at timestamptz not null default now(),error_category text,receipt jsonb,created_at timestamptz not null default now(),
+ unique(family,source_revision_key,reason)
+);
+create index t20_learning_pending_idx on public.t20_learning_job(available_at,id) where status in ('pending','retry');
+create index t20_learning_expired_idx on public.t20_learning_job(lease_expires_at,id) where status='running';
+create index t20_job_family on public.t20_learning_job(family);
+do $$ declare relation text; begin
+ foreach relation in array array['t20_learning_family','t20_learning_source','t20_learning_job'] loop
+  execute format('alter table public.%I enable row level security',relation);
+  execute format('revoke all on public.%I from public,anon,authenticated',relation);
+  execute format('grant select,insert,update on public.%I to service_role',relation);
+ end loop;
+end $$;
+revoke all on sequence public.t20_learning_job_id_seq from public,anon,authenticated;
+grant usage,select on sequence public.t20_learning_job_id_seq to service_role;
 commit;

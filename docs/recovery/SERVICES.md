@@ -1,5 +1,7 @@
 # Service verification and recovery access
 
+**Latest status, November 27, Stage 5:** [Release gate findings](../verification/2026-11-27-stage-5-release.md). GitHub administration, Render binding/live revision, Lovable main-branch integration and existing signed-in Grizzlies/Dallas report behavior were verified. Release is held for the role-visibility finding, live function/secret parity and external provider account verification. Main and production remain unchanged. The Stage 3 tables below are historical, not a statement that later checks remain undone.
+
 Stage 3 read-only audit: November 26, 2026, Los Angeles. Exact observations are in [services-20261126.json](services-20261126.json). No production settings, databases, credentials or DNS were changed by that audit. No paid AI, scrape, test email or upload was performed.
 
 **Stage 4 follow-up:** The actual live main-app and analytics databases plus application Storage bytes were subsequently captured and restored locally. See [Stage 4 results](../verification/2026-11-26-stage-4-restore.md). The historical table below records Stage 3 observations, not the latest capture status. External operation/secret recovery and live-vs-candidate function parity remain open. Lovable's native export created its own private backup artifact and owner notification; no application records or configuration were changed.

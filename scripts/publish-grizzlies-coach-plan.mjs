@@ -33,6 +33,7 @@ try {
   if (!base || base.source_data_checksum !== 'db95f4eb34c11b9b93f8f6d0cea313f4fc3222718d5120d5832dbafd6cef3175') throw new Error('Base report changed; review again');
   const analysis = { ...base.analysis_json, coachPlan: plan };
   const checksum = hash({ baseChecksum: base.source_data_checksum, analysis });
+  const revisionKey = hash({ version: plan.version, checksum, evidence: base.evidence_json, analysis });
   const existing = (await client.query('SELECT id, status, source_data_checksum FROM public.grizzlies_match_analysis_report WHERE series_id=16 AND match_id=2375 AND report_type=$1 AND analysis_model_version=$2', [base.report_type, plan.version])).rows[0];
   if (existing) {
     if (existing.source_data_checksum !== checksum || existing.status !== 'published') throw new Error('Version exists with different content or state; manual review required');
@@ -49,9 +50,9 @@ try {
       sourceArtifacts, sourceHashMethod: 'SHA-256 of raw file bytes',
     };
     const row = (await client.query(`INSERT INTO public.grizzlies_match_analysis_report
-      (series_id,match_id,report_type,analysis_model_version,status,source_data_checksum,evidence_json,analysis_json,generation_metadata,generated_at,reviewed_at,published_at)
-      VALUES (16,2375,$1,$2,'published',$3,$4::jsonb,$5::jsonb,$6::jsonb,now(),now(),now()) RETURNING id`,
-    [base.report_type, plan.version, checksum, JSON.stringify(base.evidence_json), JSON.stringify(analysis), JSON.stringify(metadata)])).rows[0];
+      (series_id,match_id,report_type,analysis_model_version,status,source_data_checksum,evidence_json,analysis_json,generation_metadata,generated_at,reviewed_at,published_at,report_revision_key)
+      VALUES (16,2375,$1,$2,'published',$3,$4::jsonb,$5::jsonb,$6::jsonb,now(),now(),now(),$7) RETURNING id`,
+    [base.report_type, plan.version, checksum, JSON.stringify(base.evidence_json), JSON.stringify(analysis), JSON.stringify(metadata), revisionKey])).rows[0];
     await client.query("UPDATE public.grizzlies_match_analysis_report SET status='superseded', updated_at=now() WHERE id=6 AND status='published'");
     console.log(JSON.stringify({ status: 'published', id: row.id, previousReportId: 6, version: plan.version, checksum }));
   }

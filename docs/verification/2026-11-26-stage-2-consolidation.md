@@ -10,9 +10,9 @@ Candidate: `codex/consolidate-recovery-20261126`, based on main `2d265a355393228
 | --- | --- |
 | Base main worker/API suites | 149 passed |
 | Base main frontend/scripts | 61 passed |
-| Candidate worker suite, including PostgreSQL-backed migrations and historical lifecycle | 207 passed; zero failed/skipped |
+| Candidate worker suite, including PostgreSQL-backed migrations and historical lifecycle | 210 passed; zero failed/skipped |
 | Candidate API suite | 55 passed; zero failed/skipped |
-| Candidate components, libraries, export/print scripts, cross-league adapters, recovery utilities | 114 passed; zero failed/skipped |
+| Candidate components, libraries, export/print scripts, cross-league adapters, recovery utilities | 115 passed; zero failed/skipped |
 | Python model suite | 27 passed in the isolated locked virtual environment |
 | Application TypeScript (`tsconfig.app.json`) | Passed |
 | Production Vite build | Passed; existing large-chunk and old Browserslist notices remain |
@@ -20,6 +20,8 @@ Candidate: `codex/consolidate-recovery-20261126`, based on main `2d265a355393228
 | Coach-plan print/export checks | Included in the passing frontend/scripts suite; browser-generated print layouts and evidence omission tested |
 | Diff whitespace checks | Passed |
 | Full lint, both baseline and candidate | **Fails: 54 errors, 47 warnings, unchanged count. Not lint-clean.** |
+
+Final post-review total: **407 tests passed**, zero failed or skipped (265 worker/API, 115 frontend/data/recovery, 27 Python). A clean Git worktree and passing tests do not mean the repository is lint-clean or production-certified.
 
 The actual desktop/mobile screenshots were inspected. The cross-league table originally squeezed player names into letter fragments on narrow screens even though the page did not overflow. A new browser assertion failed at 375px before a minimum table width inside its scroll container fixed it. The fixed actual-data screenshot shows readable names.
 
@@ -32,6 +34,17 @@ Observed failing tests before fixes, then passing:
 3. A historical report whose model also carries next-game coaching uses its reviewed historical summary.
 4. Offline export preserves that historical summary without leaking nested sessions or unrelated coach payloads.
 5. Mobile coverage columns remain readable, with horizontal scrolling inside the table rather than character-by-character names or page overflow.
+
+## Independent review and corrections
+
+A fresh whole-branch reviewer examined `2d265a3..e67d6ae`. Four Important findings, no Critical or Minor findings. All four were reproduced with failing tests and fixed in one pass:
+
+1. The legacy coach-plan publisher now supplies the report revision key required by the new schema. The actual CLI runs against migrated disposable PostgreSQL; tests cover dry-run, rollback after a deliberate failure, successful publication, unchanged original content, and repeat-publication safety.
+2. An invalidated learned target no longer leaves its ranked action visible or relabels it using an unrelated surviving forecast. Independent rules remain; the source report is not mutated.
+3. As-of recommendations reject model training cutoffs that are missing, malformed, on the requested date or in its future.
+4. HTML export checks source/output file identity before truncation. Hard links and directory aliases cannot overwrite the input JSON; explicit overwrite of a different regular output file still works.
+
+The targeted regression run passed 13/13; all 407 tests, type checking, build and desktop/mobile checks then passed on the corrected candidate. Deferred Minor findings: none. Live deployment/restore, prospective model benefit, and existing lint debt were not certified by this review.
 
 ## Test isolation and reproducibility
 
@@ -60,7 +73,7 @@ From `bay-area-u15`, use **only** a dedicated localhost `LEARNING_TEST_DATABASE_
 
 - Test/build/lint logs: `/private/tmp/gamechangrs-stage2-*.log`.
 - Historical acceptance receipt: `/var/folders/dp/g7w78dlj5dvbvw003799hm8c0000gn/T/t20-real-acceptance-2A1JzO/receipt.json`.
-- Final browser screenshots and private HTML: `/var/folders/dp/g7w78dlj5dvbvw003799hm8c0000gn/T/grizzlies-report-ui-Sj6JIO`.
+- Final browser screenshots and private HTML: `/var/folders/dp/g7w78dlj5dvbvw003799hm8c0000gn/T/grizzlies-report-ui-VpMtn4`.
 - Source inventory and execution ledger: candidate `.superpowers/sdd/2026-11-26-source-consolidation-stage-2/` (ignored, retained through acceptance).
 - New tests and permanent source disposition are versioned. Raw private reports, datasets, database files and generated model artifacts are not Git additions.
 

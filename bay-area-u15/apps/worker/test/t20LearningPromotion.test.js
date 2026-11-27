@@ -50,7 +50,7 @@ test('invalidation suppresses selected run immediately; reviewed rollback preser
  const {enqueueValidatedLearning,SERIES_KEYS}=require('../src/learning/jobs');
  const corrected=await enqueueValidatedLearning({client:db.client,seriesKey:SERIES_KEYS[0],matchRevisions:[{matchId:'4',revision:'b'.repeat(64)}],validation:{publishReady:false},enabled:true});
  assert.equal(corrected.queued,false);
- assert.equal((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan[0].forecasts,undefined);
+ assert.deepEqual((await safeLearningView(db.client,stored)).analysis.tacticalGamePlan.bowlingPlan,[]);
  assert.equal(stored.tacticalGamePlan.bowlingPlan[0].forecasts[0].value,7);
  assert.equal(await loadSelection(db.client,'over_runs'),null);
  await assert.rejects(promoteTarget(db.client,{runKey:'new',target:'over_runs',actor:'operator',reason:'test'}),/invalidated/);

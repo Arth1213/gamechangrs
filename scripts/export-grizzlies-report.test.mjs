@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, stat, writeFile, link, symlink, mkdir } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { exportReport, selectReportFields } from "./export-grizzlies-report.mjs";
@@ -32,6 +32,9 @@ test("export escapes source text, blocks remote loads and writes private files w
   assert.match(html, /Content-Security-Policy/);
   assert.match(html, /data-testid="grizzlies-report-frame"/);
   await assert.rejects(exportReport({ input, output }), /EEXIST/);
+  await writeFile(output, 'old content'.repeat(50000));
+  await exportReport({ input, output, overwrite: true });
+  assert.equal(await readFile(output, 'utf8'), html);
 });
 test("exports the historical summary rather than a future coach-plan summary", async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), "grizzlies-export-history-"));
@@ -55,4 +58,18 @@ test("rejects missing required data, oversized input and relative outputs", asyn
   await assert.rejects(exportReport({ input, output: "report.html" }), /absolute/);
   await writeFile(input, " ".repeat(20 * 1024 * 1024 + 1));
   await assert.rejects(exportReport({ input, output }), /20 MiB/);
+});
+test("overwrite cannot destroy input through a hard link or a directory alias", async () => {
+  for (const kind of ["hard-link", "directory-alias"]) {
+    const dir = await mkdtemp(path.join(os.tmpdir(), "grizzlies-export-alias-"));
+    const originalDir = path.join(dir, "original"); await mkdir(originalDir);
+    const input = path.join(originalDir, "input.json");
+    const bytes = JSON.stringify(fixture); await writeFile(input, bytes, { mode: 0o600 });
+    let output;
+    if (kind === "hard-link") { output = path.join(dir, "output.html"); await link(input, output); }
+    else { await symlink(originalDir, path.join(dir, "alias")); output = path.join(dir, "alias/input.json"); }
+    const outcome = await exportReport({ input, output, overwrite: true }).then(() => null, error => error);
+    assert.equal(await readFile(input, "utf8"), bytes, `${kind} must preserve source bytes`);
+    assert.match(outcome?.message || "", /source report/);
+  }
 });

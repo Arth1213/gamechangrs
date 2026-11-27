@@ -32,9 +32,10 @@ export async function exportReport({ input, output, cssPaths, overwrite = false 
   if (!path.isAbsolute(input) || !path.isAbsolute(output)) throw new Error("Input and output must be absolute private paths.");
   if (path.resolve(input) === path.resolve(output)) throw new Error("Output cannot replace the source report.");
   const file = await open(input, "r");
-  let safe;
+  let safe, sourceIdentity;
   try {
-    if ((await file.stat()).size > 20 * 1024 * 1024) throw new Error("Report input exceeds 20 MiB.");
+    sourceIdentity = await file.stat();
+    if (sourceIdentity.size > 20 * 1024 * 1024) throw new Error("Report input exceeds 20 MiB.");
     try { safe = selectReportFields(JSON.parse(await file.readFile("utf8"))); }
     catch { throw new Error("Invalid report input: expected the protected report API shape."); }
   } finally { await file.close(); }
@@ -54,11 +55,18 @@ export async function exportReport({ input, output, cssPaths, overwrite = false 
   try { body = (await server.ssrLoadModule("/src/export/renderGrizzliesReport.tsx")).renderGrizzliesReport(safe); }
   finally { await server.close(); }
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>Grizzlies — private match report</title><style>${css.join("\n")}</style></head><body>${body}</body></html>`;
-  // wx is the default. Explicit overwrite never follows symlinks and resets mode.
+  // Open without truncating so aliases/hard links can be checked by file identity.
   const { constants } = await import("node:fs");
-  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW | (overwrite ? constants.O_TRUNC : constants.O_EXCL);
+  const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_NOFOLLOW | (overwrite ? 0 : constants.O_EXCL);
   const destination = await open(output, flags, 0o600);
-  try { await destination.chmod(0o600); await destination.writeFile(html, "utf8"); }
+  try {
+    const targetIdentity = await destination.stat();
+    if (targetIdentity.dev === sourceIdentity.dev && targetIdentity.ino === sourceIdentity.ino) throw new Error("Output cannot replace the source report.");
+    if (!targetIdentity.isFile()) throw new Error("Output must be a regular file.");
+    await destination.chmod(0o600);
+    if (overwrite) await destination.truncate(0);
+    await destination.writeFile(html, "utf8");
+  }
   finally { await destination.close(); }
   return { output, checksum: createHash("sha256").update(html).digest("hex") };
 }

@@ -13,6 +13,7 @@ async function safeLearningView(client,input){
   join public.t20_evaluation_reservation v on v.id=e.reservation_id
   where r.run_key=any($1::text[]) and g.family='t20-v1' and v.status='exposed' and not v.development_only
   and not exists(select 1 from public.t20_model_run_event x where x.run_key=r.run_key and x.kind='invalidated')`,[runKeys])).rows;}catch(error){if(!['42P01','42703'].includes(error.code))throw error;}
+ const withdrawn=new Set();
  for(const claim of claims){
   if(!claim.forecasts?.length)continue;
   const valid=claim.forecasts.filter(f=>{
@@ -20,9 +21,12 @@ async function safeLearningView(client,input){
    const phase=row?.metrics?.phases?.[meta?.phase];
    return !!row&&TARGETS.includes(f.target)&&Number.isFinite(f.value)&&meta?.status==='promoted'&&meta.target===f.target&&meta.evaluatedScope?.includes(meta.phase)&&phase?.matches>0&&(!['over_wicket','entry_dismissed6'].includes(f.target)||meta.calibrated===true);
   });
-  if(valid.length){claim.forecasts=valid;claim.learning=valid.find(f=>f.target===claim.learning?.target)?.learning||valid[0].learning;}
-  else {delete claim.forecasts;claim.learning={status:'invalidated',modelVersion:null,cutoff:claim.learning?.cutoff||null,evaluatedScope:[],calibrated:false,reason:'Forecast withdrawn: model no longer selected or source/evaluation invalidated.'};}
+  // The ranked action depends on its own target, not another surviving metric.
+  const basis=valid.find(f=>f.target===claim.learning?.target&&f.learning.modelVersion===claim.learning?.modelVersion);
+  if(basis){claim.forecasts=valid;claim.learning=basis.learning;}
+  else withdrawn.add(claim);
  }
+ for(const [key,items] of Object.entries(analysis.tacticalGamePlan||{}))if(Array.isArray(items))analysis.tacticalGamePlan[key]=items.filter(item=>!withdrawn.has(item));
  return {analysis,learning:analysis.learning};
 }
 module.exports={safeLearningView};

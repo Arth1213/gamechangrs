@@ -34,31 +34,31 @@
 **Files:** Create `docs/recovery/source-disposition-20261126.md` and a machine-readable file-level audit under the ignored plan workspace.
 **Interfaces:** Consumes preserved original trees and refs; produces a source disposition ledger and baseline test logs.
 
-- [ ] Inspect every changed worktree, standalone app and old sibling checkout. Compare source hashes and relevant diff content, excluding private payload contents from logs.
-- [ ] Establish immutable base, create isolated branch, install both lockfiles.
-- [ ] Run backend worker/API tests, frontend/script tests, TypeScript, build and lint. Expected: capture exact pass/fail counts and pre-existing failures; no cloud access.
-- [ ] Record which sources to integrate, already integrated, archive-only, generated or unresolved.
+- [x] Inspect every changed worktree, standalone app and old sibling checkout. Compare source hashes and relevant diff content, excluding private payload contents from logs.
+- [x] Establish immutable base, create isolated branch, install both lockfiles.
+- [x] Run backend worker/API tests, frontend/script tests, TypeScript, build and lint. Expected: capture exact pass/fail counts and pre-existing failures; no cloud access.
+- [x] Record which sources to integrate, already integrated, archive-only, generated or unresolved.
 
 ## Task 2: Consolidate T20 learning and report history
 
 **Files:** T20 branch additions under `bay-area-u15/apps/worker/src/learning`, `ml`, migrations, tests, report components/exporters; cross-league source/adapters/tests; merge overlaps in portal service, migration list, cricket API types and report route.
 **Interfaces:** Consumes main plus preserved T20 commits and dirty patch; produces an additive candidate with current coach-plan behavior and immutable learning/report revisions.
 
-- [ ] Import the existing T20 commits into the candidate only; inspect and resolve overlaps against both parents. Existing tests are retained, not represented as newly authored TDD.
-- [ ] Apply preserved cross-league source edits and vetted nonsecret data tooling. Do not import raw private evidence.
-- [ ] Add a behavior regression that renders the current coach-plan route and historical summary fallback; observe failure before reconciliation fixes.
-- [ ] Preserve coach-plan routing and current summary semantics while using shared report content. Expected: regression passes and current main tests remain green.
-- [ ] Provision dedicated temporary loopback PostgreSQL and isolated Python dependencies; run all worker/API/frontend/data/export/Python tests and real cached historical lifecycle acceptance when available.
-- [ ] Commit tested source to the isolated candidate, never main.
+- [x] Import the existing T20 commits into the candidate only; inspect and resolve overlaps against both parents. Existing tests are retained, not represented as newly authored TDD.
+- [x] Apply preserved cross-league source edits and vetted nonsecret data tooling. Do not import raw private evidence.
+- [x] Add a behavior regression that renders the current coach-plan route and historical summary fallback; observe failure before reconciliation fixes.
+- [x] Preserve coach-plan routing and current summary semantics while using shared report content. Expected: regression passes and current main tests remain green.
+- [x] Provision dedicated temporary loopback PostgreSQL and isolated Python dependencies; run all worker/API/frontend/data/export/Python tests and real cached historical lifecycle acceptance when available.
+- [x] Commit tested source to the isolated candidate, never main.
 
 ## Task 3: Preserve useful recovery utilities and review full candidate
 
 **Files:** `scripts/recovery/{tree-inventory,capture-git}.mjs` and their tests; source disposition ledger; stage verification receipt.
 **Interfaces:** Consumes Stage 1 tools and Task 2 candidate; produces reproducible preservation primitives and an evidence-backed handoff.
 
-- [ ] Integrate the already-tested Stage 1 inventory/Git capture utilities at their canonical recovery location. Run their real-filesystem/Git fixtures.
-- [ ] Keep the old automatic backup helper archive-only; document its limitations. Keep the unused portal canonicalization helper archive-only unless inspection proves an integration gap.
-- [ ] Complete source disposition for originals, including unmatched files and private/generated material; retain exact preservation references.
-- [ ] Run fresh full suites, TypeScript, build, diff check, browser checks and secret-safe candidate inspection. Record actual failures/skips, not just successful subsets.
-- [ ] Obtain fresh whole-branch review, fix critical/important findings with failing regressions then rerun suites.
+- [x] Integrate the already-tested Stage 1 inventory/Git capture utilities at their canonical recovery location. Run their real-filesystem/Git fixtures.
+- [x] Keep the old automatic backup helper archive-only; document its limitations. Keep the unused portal canonicalization helper archive-only unless inspection proves an integration gap.
+- [x] Complete source disposition for originals, including unmatched files and private/generated material; retain exact preservation references.
+- [x] Run fresh full suites, TypeScript, build, diff check, browser checks and secret-safe candidate inspection. Record actual failures/skips, not just successful subsets.
+- [x] Obtain fresh whole-branch review, fix critical/important findings with failing regressions then rerun suites.
 - [ ] Commit candidate and report exact branch/commit, test results, remaining blockers and deferred work. Verify original main HEAD/status remain unchanged. No merge/push/deploy.

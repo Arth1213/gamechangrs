@@ -27,10 +27,36 @@ test('safe GET view checks registry once, suppresses invalid numbers, preserves 
  const analysis={tacticalGamePlan:built.plan,learning:built.learning};const original=JSON.stringify(analysis);const queries=[];
  const client={query:async(sql)=>{queries.push(sql);return {rows:[]};}};
  for(let i=0;i<2;i++){
- const view=await safeLearningView(client,analysis);assert.equal(view.analysis.tacticalGamePlan.bowlingPlan[0].forecasts,undefined);assert.equal(view.analysis.tacticalGamePlan.bowlingPlan[0].learning.status,'invalidated');
+ const view=await safeLearningView(client,analysis);
+ assert.equal(view.analysis.tacticalGamePlan.bowlingPlan.length,1);
+ assert.equal(view.analysis.tacticalGamePlan.bowlingPlan[0].title,rulePlan.bowlingPlan[0].title);
+ assert.equal(view.analysis.tacticalGamePlan.bowlingPlan[0].forecasts,undefined);
+ assert.doesNotMatch(JSON.stringify(view.analysis),/First statistical option/);
  }
  assert.equal(queries.length,2);assert.ok(queries.every(q=>! /insert|update|ball_event|batting_innings/i.test(q)));assert.equal(JSON.stringify(analysis),original);
  const legacy=await safeLearningView(client,{});assert.deepEqual(legacy.analysis,{});assert.equal(queries.length,2);
+});
+test('an invalidated wicket target cannot borrow the runs target to keep its strike ranking',async()=>{
+ const wicket={...selection,artifact:golden.targets.find(t=>t.artifact.target==='over_wicket').artifact,calibrated:true,runKey:'wicket-run',artifactHash:'b'.repeat(64)};
+ const built=buildForecastCards({rulePlan,scenario,players:[{id:'a',name:'Bowler A',ballsBowled:6,available:true}],registry:{over_runs:selection,over_wicket:wicket},history,cutoff:'2026-09-20'});
+ assert.ok(built.plan.bowlingPlan.some(c=>c.title.includes('Strike option')));
+ const original=JSON.stringify(built.plan);
+ const view=await safeLearningView({query:async()=>({rows:[{run_key:selection.runKey,artifact_hash:selection.artifactHash,target:'over_runs',metrics:{phases:{middle:{matches:10}}}}]})},{tacticalGamePlan:built.plan});
+ assert.equal(view.analysis.tacticalGamePlan.bowlingPlan.some(c=>c.title.includes('Strike option')),false);
+ const retained=view.analysis.tacticalGamePlan.bowlingPlan.find(c=>c.title.includes('Containment'));
+ assert.equal(retained.learning.target,'over_runs');assert.deepEqual(retained.forecasts.map(f=>f.target),['over_runs']);
+ assert.ok(view.analysis.tacticalGamePlan.bowlingPlan.some(c=>c.title===rulePlan.bowlingPlan[0].title));
+ assert.equal(JSON.stringify(built.plan),original);
+});
+test('as-of reports reject future, same-day, missing and invalid model training cutoffs',()=>{
+ const args={rulePlan,scenario,players:[{id:'a',name:'Bowler A',ballsBowled:6,available:true}],history,cutoff:'2026-09-20'};
+ assert.equal(buildForecastCards({...args,registry:{over_runs:selection}}).decisionDrafts.length,1);
+ for(const trainCutoff of ['2026-09-20','2026-11-25',undefined,'invalid','2026-02-30']){
+  const result=buildForecastCards({...args,registry:{over_runs:{...selection,trainCutoff}}});
+  assert.equal(result.decisionDrafts.length,0,String(trainCutoff));
+  assert.equal(result.plan.bowlingPlan.length,1);
+  assert.equal(result.plan.bowlingPlan[0].title,rulePlan.bowlingPlan[0].title);
+ }
 });
 test('over reports reject mid-over, fractional and terminal game states before creating forecasts',()=>{
  const args={rulePlan,scenario,players:[{id:'a',name:'Bowler A',ballsBowled:6,available:true}],registry:{over_runs:selection},history,cutoff:'2026-09-20'};

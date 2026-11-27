@@ -20,7 +20,7 @@ function buildForecastCards({rulePlan,scenario,players=[],registry={},history={m
   const features=featuresAt({...state,candidateId:player.id},prior),forecasts=[];
   for(const target of kind==='over'?['over_runs','over_wicket','over_dot_fraction']:['entry_runs6','entry_dismissed6']){
    const selected=registry[target];
-   if(!selected||selected.featureVersion!==FEATURE_VERSION||selected.identityVersion!==history.identityVersion)continue;
+   if(!selected||selected.featureVersion!==FEATURE_VERSION||selected.identityVersion!==history.identityVersion||!validDate(selected.trainCutoff)||selected.trainCutoff>=cutoff)continue;
    const result=validatedForecast({selection:selected,phase:state.phase,features});if(result.status!=='estimate')continue;
    const disclosure={status:'promoted',modelVersion:selected.runKey,cutoff:selected.trainCutoff,evaluatedScope:selected.phaseScope,phase:state.phase,calibrated:selected.calibrated,target};
    forecasts.push({target,value:result.value,learning:disclosure,artifactHash:selected.artifactHash});

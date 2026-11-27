@@ -4,6 +4,8 @@ Status: **Stage 4 isolated core restore complete on November 27, 2026, from Nove
 
 Canonical source: [Arth1213/gamechangrs](https://github.com/Arth1213/gamechangrs). This work is on `codex/consolidate-recovery-20261126`; production `main` has not been changed, pushed or deployed by this stage.
 
+**Stage 5 continuation, November 27:** [Current release gate](docs/verification/2026-11-27-stage-5-release.md). Fresh validation: 455 tests plus TypeScript/build passed. Minimal reviewed role/contact-schema repairs were applied to the live main-app database; source integration and publication are still gated on Render email/PDF runtime configuration and scoped onboarding deployment. All original work and backups remain preserved. This is not a completed release or OneDrive archive receipt.
+
 1. Read [installation and recovery gates](docs/recovery/INSTALL.md).
 2. Check [service connections and missing access](docs/recovery/SERVICES.md).
 3. Give a new Codex session the [recovery prompt](docs/recovery/CODEX_RECOVERY_PROMPT.md).

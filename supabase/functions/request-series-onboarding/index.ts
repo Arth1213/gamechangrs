@@ -20,6 +20,10 @@ function normalizeText(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]!));
+}
+
 Deno.serve(async (req) => {
   const corsResponse = handleCors(req);
   if (corsResponse) {
@@ -65,6 +69,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    let validSourceUrl = false;
+    try { validSourceUrl = new URL(seriesUrl).protocol === "https:"; } catch { /* invalid URL */ }
+    if (!validSourceUrl) {
+      return new Response(JSON.stringify({error:"A valid HTTPS series URL is required."}), {
+        status:400, headers:{...corsHeaders,"Content-Type":"application/json"},
+      });
+    }
+
     const subject = `Analytics new series onboarding request: ${seriesName}`;
     const message = [
       `Requester: ${requesterName}`,
@@ -94,9 +106,12 @@ Deno.serve(async (req) => {
 
     if (insertError) {
       console.error("Failed to write onboarding request to contact_submissions:", insertError);
+      throw new Error("The onboarding request could not be saved. Please try again.");
     }
 
+    let notificationSent = false;
     if (resendApiKey) {
+      try {
       const emailResponse = await fetch("https://api.resend.com/emails", {
         method: "POST",
         headers: {
@@ -114,34 +129,17 @@ Deno.serve(async (req) => {
               <p style="margin: 0 0 20px; color: #4b5563;">
                 A signed-in Game-Changrs user requested onboarding for a new analytics series.
               </p>
-              <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
-                <tbody>
-                  <tr><td style="padding: 8px 0; font-weight: 700; width: 190px;">Requester</td><td style="padding: 8px 0;">${requesterName}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Requester email</td><td style="padding: 8px 0;"><a href="mailto:${requesterEmail}">${requesterEmail}</a></td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Requester phone</td><td style="padding: 8px 0;">${requesterPhone}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Requester user ID</td><td style="padding: 8px 0;">${requesterUserId || "-"}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Organization / club</td><td style="padding: 8px 0;">${organizationName}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Source system</td><td style="padding: 8px 0;">${sourceSystem}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Series name</td><td style="padding: 8px 0;">${seriesName}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Season year</td><td style="padding: 8px 0;">${seasonYear}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Target age group</td><td style="padding: 8px 0;">${targetAgeGroup}</td></tr>
-                  <tr><td style="padding: 8px 0; font-weight: 700;">Source URL</td><td style="padding: 8px 0;"><a href="${seriesUrl}">${seriesUrl}</a></td></tr>
-                </tbody>
-              </table>
-              <div style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; background: #f9fafb;">
-                <p style="margin: 0 0 8px; font-weight: 700; color: #111827;">Notes</p>
-                <p style="margin: 0; color: #374151; white-space: pre-wrap;">${notes || "-"}</p>
-              </div>
+              <pre style="white-space: pre-wrap; font-family: inherit;">${escapeHtml(message)}</pre>
             </div>
           `,
           text: message,
         }),
       });
 
-      if (!emailResponse.ok) {
-        const errorText = await emailResponse.text();
-        console.error("Failed to send onboarding email:", errorText);
-        throw new Error("The onboarding request was stored, but the email notification failed.");
+      notificationSent = emailResponse.ok;
+      if (!notificationSent) console.error("Onboarding notification failed:", emailResponse.status);
+      } catch {
+        console.error("Onboarding notification could not be sent; request remains saved.");
       }
     } else {
       console.log("RESEND_API_KEY not configured. Request stored without email send.");
@@ -150,7 +148,11 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         success: true,
-        message: `The platform-admin onboarding inbox at ${platformAdminEmail} received this request.`,
+        stored: true,
+        notificationSent,
+        message: notificationSent
+          ? "Your onboarding request was saved and its email notification was accepted for delivery."
+          : "Your onboarding request was saved, but its email notification was not sent. Contact the platform administrator to follow up; do not resubmit.",
       }),
       {
         status: 200,

@@ -13,7 +13,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
 import { emailCricketProtectedPdf } from "@/lib/cricketApi";
 import { downloadBlob, renderReportFramePdf } from "@/lib/reportPdf";
 import { cn } from "@/lib/utils";
@@ -146,42 +145,20 @@ export default function StandaloneReportActions({
   };
 
   const handleEmail = async () => {
-    if (isActionDisabled || !frameRef.current || !emailAddress.trim()) {
+    if (isActionDisabled || !emailUrl || !emailAddress.trim()) {
       return;
     }
 
     setEmailStatus("loading");
     try {
-      const pdf = await renderReportFramePdf(frameRef.current, fileNameBase);
-      let responseMessage = "";
-
-      const { data, error } = await supabase.functions.invoke("send-report-pdf", {
-        body: {
-          email: emailAddress.trim(),
-          reportLabel,
-          filename: pdf.filename,
-          pdfBase64: pdf.base64,
-        },
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-        },
+      const response = await emailCricketProtectedPdf(emailUrl, {
+        accessToken,
+        email: emailAddress.trim(),
       });
-
-      if (!error) {
-        responseMessage = data?.message || `${reportLabel} PDF emailed successfully.`;
-      } else if (emailUrl) {
-        const fallback = await emailCricketProtectedPdf(emailUrl, {
-          accessToken,
-          email: emailAddress.trim(),
-        });
-        responseMessage = fallback.message || `${reportLabel} PDF emailed successfully.`;
-      } else {
-        throw error;
-      }
 
       toast({
         title: "PDF sent",
-        description: responseMessage,
+        description: response.message || `${reportLabel} PDF emailed successfully.`,
       });
       setEmailDialogOpen(false);
       setEmailAddress("");
@@ -209,7 +186,7 @@ export default function StandaloneReportActions({
           </Button>
         ) : null}
         {showEmail ? (
-          <Button type="button" onClick={() => setEmailDialogOpen(true)} disabled={isActionDisabled || !frameRef.current}>
+          <Button type="button" onClick={() => setEmailDialogOpen(true)} disabled={isActionDisabled || !emailUrl}>
             <Mail className="mr-2 h-4 w-4" />
             Email PDF
           </Button>
@@ -240,7 +217,7 @@ export default function StandaloneReportActions({
             <Button type="button" variant="outline" onClick={() => setEmailDialogOpen(false)} disabled={emailStatus === "loading"}>
               Cancel
             </Button>
-            <Button type="button" onClick={() => void handleEmail()} disabled={!emailAddress.trim() || emailStatus === "loading"}>
+            <Button type="button" onClick={() => void handleEmail()} disabled={!emailUrl || !emailAddress.trim() || emailStatus === "loading"}>
               {emailStatus === "loading" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Mail className="mr-2 h-4 w-4" />}
               Send PDF
             </Button>

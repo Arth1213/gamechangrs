@@ -235,6 +235,17 @@ function mapGrizzliesWestFixtures(rows) {
     });
 }
 
+async function hasReportRevisionKey(client) {
+  // Hosted reads must remain compatible before the separately gated learning
+  // migration. Do not serialize large report JSON just to probe one column.
+  const result = await client.query(`select exists (
+    select 1 from pg_catalog.pg_attribute
+    where attrelid = 'public.grizzlies_match_analysis_report'::regclass
+      and attname = 'report_revision_key' and not attisdropped
+  ) as available`);
+  return result.rows[0].available === true;
+}
+
 async function loadGrizzliesWestFixtures(config) {
   const seriesConfigKey = normalizePortalText(config?.portal?.milcSeriesConfigKey);
   if (!seriesConfigKey) return { seriesConfigKey: null, officialScheduleUrl: null, fixtures: [] };
@@ -242,6 +253,7 @@ async function loadGrizzliesWestFixtures(config) {
   return withClient(async (client) => {
     const context = await resolveSeriesContext(client, seriesConfigKey, { ensureReportProfile: false });
     if (!context?.seriesId) return { seriesConfigKey, officialScheduleUrl: config?.portal?.milcOfficialScheduleUrl || null, fixtures: [] };
+    const revisionColumn = await hasReportRevisionKey(client) ? 'candidate.report_revision_key' : 'null::text';
     const result = await client.query(
       `
         select
@@ -267,7 +279,7 @@ async function loadGrizzliesWestFixtures(config) {
         join public.division d on d.id = m.division_id
         left join public.match_refresh_state mrs on mrs.match_id = m.id
         left join lateral (
-          select candidate.id, candidate.report_revision_key, candidate.status, candidate.analysis_model_version
+          select candidate.id, ${revisionColumn} as report_revision_key, candidate.status, candidate.analysis_model_version
           from public.grizzlies_match_analysis_report candidate
           where candidate.match_id = m.id
             and candidate.series_id = m.series_id
@@ -312,6 +324,7 @@ async function getGrizzliesMatchAnalysis(matchId) {
       error.statusCode = 404;
       throw error;
     }
+    const revisionColumn = await hasReportRevisionKey(client) ? 'report.report_revision_key' : 'null::text';
     const [result, scorecardResult] = await Promise.all([
       client.query(
       `
@@ -325,7 +338,7 @@ async function getGrizzliesMatchAnalysis(matchId) {
           t2.display_name as away_team,
           report.status as report_status,
           report.id as report_id,
-          report.report_revision_key,
+          ${revisionColumn} as report_revision_key,
           report.analysis_model_version,
           report.evidence_json,
           report.analysis_json,

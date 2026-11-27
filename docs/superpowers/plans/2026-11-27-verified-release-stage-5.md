@@ -40,7 +40,7 @@
 - [ ] Inspect actual deployed app behavior and safe provider metadata. Determine whether missing functions/migrations are release-critical. No mail/payment/AI/scrape side effects during discovery.
 - [x] Write passed, failed, blocked and skipped checks. If release-critical owner access, schema or credential behavior is unverified, stop before merge/push and request only the missing action or decision.
 
-November 27 verdict: release gate not passed. Provider sign-in, live function/secret parity and the role-visibility correction remain open; details in the Stage 5 verification record. Task 2 must not begin while these gates remain unresolved.
+November 27 continuation verdict: release gate not passed. Provider ownership and the live role/contact-schema repair are verified. Minimal Task 2 remediation/tests/review were allowed before the gate to resolve its blockers; integration and publication remain gated. The remaining PDF email credential/runtime and scoped onboarding deployment are detailed in the Stage 5 verification record. No new overall approval loop is required.
 
 ### Task 2: Release validation and reviewed integration
 
@@ -48,9 +48,9 @@ November 27 verdict: release gate not passed. Provider sign-in, live function/se
 
 **Interfaces:** Consumes Task 1 passed gate; produces exact tested release SHA and rollback main SHA.
 
-- [ ] For any implementation fix, read relevant diagnosis/domain instructions, write a failing regression, implement minimally and rerun the complete affected suites. No unrelated feature/lint rewrite.
-- [ ] Run root/API/worker/Python suites, type checks and isolated build with learning DB safeguards as in Stage 4; preserve logs. Expect all tests pass; disclose unchanged lint debt separately.
-- [ ] Run one fresh-context release review before main changes; resolve Important/Critical findings with regressions and tests, and record deferred Minor findings.
+- [x] For any implementation fix, read relevant diagnosis/domain instructions, write a failing regression, implement minimally and rerun the complete affected suites. No unrelated feature/lint rewrite.
+- [x] Run root/API/worker/Python suites, type checks and isolated build with learning DB safeguards as in Stage 4; preserve logs. 455 tests, types and build passed; unchanged lint debt disclosed.
+- [ ] Run one fresh-context release review before main changes; resolve Important/Critical findings with regressions and tests, and record deferred Minor findings. Review completed; source findings resolved; Important Render PDF email dependency remains gated.
 - [ ] Recheck upstream, preserve rollback ref and handle any untracked-file collision by byte comparison and recoverable preservation. Merge the reviewed candidate normally into main; expect exact reviewed tree and preserved local work.
 - [ ] Push main without force only after tests/review and required service actions pass. Record remote SHA and automatic deployment ID.
 

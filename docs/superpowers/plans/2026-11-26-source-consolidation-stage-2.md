@@ -61,4 +61,10 @@
 - [x] Complete source disposition for originals, including unmatched files and private/generated material; retain exact preservation references.
 - [x] Run fresh full suites, TypeScript, build, diff check, browser checks and secret-safe candidate inspection. Record actual failures/skips, not just successful subsets.
 - [x] Obtain fresh whole-branch review, fix critical/important findings with failing regressions then rerun suites.
-- [ ] Commit candidate and report exact branch/commit, test results, remaining blockers and deferred work. Verify original main HEAD/status remain unchanged. No merge/push/deploy.
+- [x] Commit candidate and report exact branch/commit, test results, remaining blockers and deferred work. Verify original main HEAD/status remain unchanged. No merge/push/deploy.
+
+## Completion
+
+Stage 2 application-source candidate: `74f61bc`, branch `codex/consolidate-recovery-20261126`. All 407 tests passed again after this commit; application types, build and desktop/mobile checks passed. Four independent-review findings were fixed with regressions. Existing lint remains 54 errors and 47 warnings. See [verification receipt](../../verification/2026-11-26-stage-2-consolidation.md) for evidence and limits.
+
+Original main remains `2d265a3553932288bd634002218d38f0e9d92041`, with the original index and untracked items unchanged. Keep this candidate and all preservation work. No merge, push, deployment, production migration or OneDrive upload is part of this completion.

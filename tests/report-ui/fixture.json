@@ -1,0 +1,421 @@
+{
+  "match": {
+    "matchId": 1,
+    "sourceMatchId": "synthetic",
+    "homeTeam": "East Bay Blazers",
+    "awayTeam": "Silicon Valley Strikers",
+    "date": "2026-09-19",
+    "venue": "Synthetic QA venue",
+    "resultText": "Synthetic fixture — six-wicket chase"
+  },
+  "reportStatus": "draft",
+  "analysisModelVersion": "qa",
+  "evidence": {
+    "innings": [
+      {
+        "innings": 1,
+        "battingTeam": "East Bay Blazers",
+        "runs": 166,
+        "wickets": 7,
+        "legalBalls": 120
+      },
+      {
+        "innings": 2,
+        "battingTeam": "Silicon Valley Strikers",
+        "runs": 167,
+        "wickets": 4,
+        "legalBalls": 114
+      }
+    ]
+  },
+  "analysis": {
+    "strengths": [
+      {
+        "team": "East Bay Blazers",
+        "statement": "Synthetic strength: accelerated after the powerplay."
+      },
+      {
+        "team": "Silicon Valley Strikers",
+        "statement": "Synthetic strength: rebuilt the chase through a sustained partnership."
+      }
+    ],
+    "weaknesses": [
+      {
+        "team": "East Bay Blazers",
+        "statement": "Synthetic risk: pressure eased during the middle overs."
+      },
+      {
+        "team": "Silicon Valley Strikers",
+        "statement": "Synthetic risk: the new batter faced a short dot-ball sequence."
+      }
+    ],
+    "criticalMomentNarrative": "Synthetic narrative: two early wickets raised the pressure before the rebuilding partnership restored control.",
+    "turningPoints": [
+      {
+        "statement": "Synthetic turning point: the stand reduced the required rate without losing another wicket.",
+        "confidence": "limited"
+      }
+    ],
+    "grizzliesWatchOut": [
+      {
+        "statement": "Test Batter C can accelerate after settling."
+      }
+    ],
+    "grizzliesGamePlan": [
+      {
+        "statement": "Use Test Bowler A before the partnership settles."
+      }
+    ],
+    "tacticalGamePlan": {
+      "asOfDate": "2026-09-20",
+      "rosterBasis": "Synthetic QA only",
+      "sourceMatchIds": [
+        1,
+        2
+      ],
+      "bowlingPlan": [
+        {
+          "title": "East Bay-specific action",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Test Bowler A: use one over to break the rebuilding stand.",
+            "Reserve a second over if dot-ball pressure holds."
+          ]
+        },
+        {
+          "title": "Silicon Valley-specific action",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Test Bowler B: attack the new batter before he settles.",
+            "Review after one over; do not commit the full spell."
+          ]
+        }
+      ],
+      "battingScenarios": [
+        {
+          "title": "Grizzlies recovery option",
+          "team": "San Ramon Grizzlies",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Test Batter C: enter after two early wickets.",
+            "Build with Test Batter D before accelerating."
+          ]
+        }
+      ],
+      "partnershipDefinition": "Strong partnership: more than 30 legal balls and at least 8 runs/over setting a target, or the entry required rate when chasing.",
+      "directMatchups": [
+        {
+          "team": "East Bay Blazers",
+          "batter": "Test Batter with a deliberately long compound name",
+          "bowler": "Test Bowler A",
+          "runs": 12,
+          "balls": 9,
+          "wickets": 1,
+          "strikeRate": 133.3,
+          "confidence": "limited"
+        }
+      ],
+      "limitations": [
+        "Synthetic fixture; not a real recommendation.",
+        "No pitch map, confirmed XI or shot-direction data."
+      ],
+      "strikeBowlers": [
+        {
+          "title": "Strike threat — Test Bowler A",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Strike threat — Test Bowler A (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "dotBallPressure": [
+        {
+          "title": "Dot pressure — Test Bowler B",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Dot pressure — Test Bowler B (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "phaseBattingThreats": [
+        {
+          "title": "Powerplay threat — Test Batter C",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Powerplay threat — Test Batter C (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "matchPassages": [
+        {
+          "title": "Middle overs scoring change",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Middle overs scoring change (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "fieldPlans": [
+        {
+          "title": "Field-setting trial — captain review",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Field-setting trial — captain review (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "oppositionBowling": [
+        {
+          "title": "Opposition spell under pressure",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Opposition spell under pressure (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ],
+      "partnershipPlans": [
+        {
+          "title": "Test Batters C + D — build or break",
+          "team": "East Bay Blazers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        },
+        {
+          "title": "Test Batters C + D — build or break (Valley)",
+          "team": "Silicon Valley Strikers",
+          "observation": "Synthetic sample: 42 legal balls, 18 dots. Season splits and sample sizes belong here.",
+          "action": "Use the named option only after confirming availability. Keep an alternative for the next phase.",
+          "confidence": "limited",
+          "evidenceRefs": [
+            "synthetic:match-1/innings-2/over-8",
+            "synthetic:long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-long-source-reference-"
+          ],
+          "bullets": [
+            "Confirm availability before selecting the bowler.",
+            "Use the containment option while the required rate rises.",
+            "Retain the wicket-taking alternative for the next over."
+          ]
+        }
+      ]
+    }
+  },
+  "scorecard": {
+    "topBatting": [
+      {
+        "playerName": "Test Batter with a deliberately long compound name",
+        "teamName": "East Bay Blazers",
+        "runs": 54,
+        "ballsFaced": 25,
+        "strikeRate": 216
+      },
+      {
+        "playerName": "Test Batter B",
+        "teamName": "Silicon Valley Strikers",
+        "runs": 48,
+        "ballsFaced": 30,
+        "strikeRate": 160
+      }
+    ],
+    "topBowling": [
+      {
+        "playerName": "Test Bowler A",
+        "teamName": "Silicon Valley Strikers",
+        "wickets": 3,
+        "runsConceded": 38,
+        "economy": 9.5
+      },
+      {
+        "playerName": "Test Bowler B",
+        "teamName": "Silicon Valley Strikers",
+        "wickets": 2,
+        "runsConceded": 22,
+        "economy": 5.5
+      }
+    ]
+  },
+  "matchSummary": "Synthetic rendering fixture, not a new analysis. A rebuilding stand changed the chase after early wickets. The scorecard pairs the leading contributions with the match story. Untrusted source text stays literal: <script>alert(1)</script>.",
+  "sourceDataChecksum": "synthetic-qa-checksum",
+  "generatedAt": null,
+  "reviewedAt": null,
+  "publishedAt": null
+}

@@ -61,6 +61,36 @@ async function main() {
     return;
   }
 
+  if (command === "learning-export") {
+    const { exportDataset } = require("./learning/dataset");
+    const result = await exportDataset({ snapshotPath: args.snapshot, sourceMetadataPath: args.sourceMetadata,
+      outDir: args.outDir, cutoff: args.cutoff, identityPath: args.identity, policyPath: args.policy });
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+
+  if (command === "learning-worker") {
+    const stop = new AbortController();
+    const onStop = () => stop.abort();
+    process.once("SIGTERM", onStop); process.once("SIGINT", onStop);
+    try { console.log(JSON.stringify(await require("./learning/runner").runLearningWorker({once:parseBooleanArg(args.once,false),signal:stop.signal}))); }
+    finally { process.off("SIGTERM", onStop); process.off("SIGINT", onStop); }
+    return;
+  }
+
+  if (command === "learning-feedback") {
+    console.log(JSON.stringify(await require("./learning/feedback").recordFeedback({decisionId:args.decisionId,actor:args.actor,category:args.category,sourceRef:args.sourceRef,note:args.note,idempotencyKey:args.idempotencyKey})));return;
+  }
+  if (command === "learning-promote" || command === "learning-rollback") {
+    const {withClient}=require("./lib/db"),registry=require("./learning/promotion");
+    console.log(JSON.stringify(await withClient(client=>command==='learning-promote'
+      ? registry.promoteTarget(client,{runKey:args.runKey,target:args.target,actor:args.actor,reason:args.reason})
+      : registry.rollbackTarget(client,{priorRunKey:args.runKey,target:args.target,actor:args.actor,reason:args.reason}))));return;
+  }
+  if (command === "learning-reconcile-outcomes") {
+    console.log(JSON.stringify(await require("./learning/outcomes").reconcileOutcomes({matchIds:parseListArg(args.matchIds)})));return;
+  }
+
   if (command === "probe") {
     const configPath = args.config || path.resolve(process.cwd(), "config/leagues.yaml");
     let config = null;
@@ -139,6 +169,8 @@ async function main() {
       matchIds: parseListArg(args.matchIds || args["match-ids"] || args.matchId || args["match-id"]),
       dryRun: parseBooleanArg(args.dryRun ?? args["dry-run"], false),
       asOfDate: args["as-of"] || args.asOfDate,
+      crossLeagueHistoryPath: args["cross-league-history"],
+      crossLeagueHistorySha256: args["cross-league-sha256"],
     });
     console.log(JSON.stringify(result, null, 2));
     return;
@@ -146,6 +178,7 @@ async function main() {
 
   if (command === "review-grizzlies-match-analysis") {
     const result = await reviewGrizzliesMatchAnalysis({
+      reportId: args.reportId || args["report-id"],
       matchId: args.matchId || args["match-id"],
       analysisModelVersion: args.model,
       action: args.action,
@@ -160,6 +193,12 @@ async function main() {
   const series = resolveSeriesConfig(config, args.series);
   const outDir = path.resolve(process.cwd(), "storage/exports", series.slug || "series");
   ensureDir(outDir);
+
+  if (command === "learning-enqueue") {
+    const validation = await validateSeries({series,configPath,log:console.log});
+    const result = await require("./learning/runtimeAdapters").enqueueFromDatabase({seriesKey:series.slug,validation,reason:args.reason || "manual",validatedExportPath:args["validated-export"]});
+    console.log(JSON.stringify(result)); return;
+  }
 
   if (command === "refresh-series") {
     const summaryPath = path.join(outDir, "series_refresh_summary.json");
@@ -181,6 +220,7 @@ async function main() {
           runLeagueThreatScoring,
           runPlayerIntelligence,
           validateSeries,
+          enqueueLearning: require("./learning/runtimeAdapters").enqueueFromDatabase,
         },
         log: (message) => console.log(message),
       });
@@ -215,6 +255,7 @@ async function main() {
           runLeagueThreatScoring,
           runPlayerIntelligence,
           validateSeries,
+          enqueueLearning: require("./learning/runtimeAdapters").enqueueFromDatabase,
         },
         log: (message) => console.log(message),
       });
@@ -414,6 +455,12 @@ function parseArgs(argv) {
 
 function printHelp() {
   console.log("Local ops commands:");
+  console.log("  node apps/worker/src/index.js learning-export --snapshot /absolute/source.json --sourceMetadata /absolute/metadata.json --outDir /absolute/private/output --cutoff YYYY-MM-DD (offline, no training or publication)");
+  console.log("  node apps/worker/src/index.js learning-worker [--once] (disabled unless T20_LEARNING_ENABLED=true)");
+  console.log("  node apps/worker/src/index.js learning-promote|learning-rollback --runKey KEY --target TARGET --actor OPERATOR --reason TEXT (operator-only; gates rechecked, no report publication)");
+  console.log("  node apps/worker/src/index.js learning-enqueue --series KEY [--validated-export /absolute/revisions.json] (revalidates stored sources)");
+  console.log("  node apps/worker/src/index.js learning-reconcile-outcomes [--matchIds IDS] (only pre-event, exact-state decisions are scored)");
+  console.log("  node apps/worker/src/index.js learning-feedback --decisionId UUID --actor PLATFORM_ADMIN_UUID --category availability|use|correction|commentary --sourceRef REF --note TEXT --idempotencyKey KEY (review candidate only, never an outcome label)");
   console.log("  node apps/worker/src/index.js help");
   console.log("  node apps/worker/src/index.js probe --config config/leagues.yaml --series bay-area-usac-hub-2026");
   console.log('  node apps/worker/src/index.js probe --source cricclubs --url "https://cricclubs.com/..."');
@@ -436,7 +483,8 @@ function printHelp() {
   console.log("  node apps/worker/src/index.js process-queue --limit 1");
   console.log("  node apps/worker/src/index.js process-manual-refresh-queue --limit 1");
   console.log("  node apps/worker/src/index.js generate-grizzlies-match-analysis --series <config-key> --division West --dryRun");
-  console.log("  node apps/worker/src/index.js review-grizzlies-match-analysis --matchId <id> --model t20-context-v2 --action review|publish --reviewerUserId <uuid>");
+  console.log("    Optional: --cross-league-history <reviewed-json> --cross-league-sha256 <sha256> --as-of YYYY-MM-DD");
+  console.log("  node apps/worker/src/index.js review-grizzlies-match-analysis --reportId <id> --action review|publish|rollback --reviewerUserId <uuid>");
   console.log("");
   console.log("Runbooks:");
   console.log("  ops_runbook_new_series.md");

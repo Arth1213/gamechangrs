@@ -1,0 +1,83 @@
+{
+  "version": "t20-identities-v3-grizzlies-20260921",
+  "reviewed": [
+    {
+      "displayName": "Shivam Mishra", "canonicalKey": "cricclubs:account:1987526", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:1987526", "cricclubs:MiLC:CV1n7mcFVRvxzvZ58EwHhg", "cricclubs:NCCA:CV1n7mcFVRvxzvZ58EwHhg"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/CV1n7mcFVRvxzvZ58EwHhg", "https://cricclubs.com/MiLC/user/CV1n7mcFVRvxzvZ58EwHhg"]
+    },
+    {
+      "displayName": "Rahul Jariwala", "canonicalKey": "cricclubs:account:2003460", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:2003460", "cricclubs:MiLC:PHlWiCk-ceDC-dHy-fdFQA", "cricclubs:NCCA:PHlWiCk-ceDC-dHy-fdFQA"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/PHlWiCk-ceDC-dHy-fdFQA", "https://cricclubs.com/MiLC/user/PHlWiCk-ceDC-dHy-fdFQA"]
+    },
+    {
+      "displayName": "Adnesh Tondale", "canonicalKey": "cricclubs:account:1460458", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:1460458", "cricclubs:MiLC:BnWjxFousPUfQWJed01Ptw", "cricclubs:NCCA:BnWjxFousPUfQWJed01Ptw"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/BnWjxFousPUfQWJed01Ptw", "https://cricclubs.com/MiLC/user/BnWjxFousPUfQWJed01Ptw"]
+    },
+    {
+      "displayName": "Mohit Natraj", "canonicalKey": "cricclubs:account:492408", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:492408", "cricclubs:MiLC:n2f70PVcy2-M4U20f5dF-w", "cricclubs:NCCA:n2f70PVcy2-M4U20f5dF-w"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/n2f70PVcy2-M4U20f5dF-w", "https://cricclubs.com/MiLC/user/n2f70PVcy2-M4U20f5dF-w"]
+    },
+    {
+      "displayName": "Harish Kakani", "canonicalKey": "cricclubs:account:2094237", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:2094237", "cricclubs:MiLC:leX6OUN4-EX-5FT5iasKsA", "cricclubs:NCCA:leX6OUN4-EX-5FT5iasKsA"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/leX6OUN4-EX-5FT5iasKsA", "https://cricclubs.com/MiLC/user/leX6OUN4-EX-5FT5iasKsA"]
+    },
+    {
+      "displayName": "Husnain Bukhari", "canonicalKey": "cricclubs:account:4657184", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:9F9-s5lELTH0jNCaWaIWtA", "cricclubs:NCCA:9F9-s5lELTH0jNCaWaIWtA"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/9F9-s5lELTH0jNCaWaIWtA", "https://cricclubs.com/MiLC/user/9F9-s5lELTH0jNCaWaIWtA"]
+    },
+    {
+      "displayName": "Vedant Jain", "canonicalKey": "cricclubs:account:1212222", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:BMx8_cO6DdQ7V_5njshFZA", "cricclubs:NCCA:BMx8_cO6DdQ7V_5njshFZA"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/BMx8_cO6DdQ7V_5njshFZA", "https://cricclubs.com/MiLC/user/BMx8_cO6DdQ7V_5njshFZA"]
+    },
+    {
+      "displayName": "Sreehaas Krishna", "canonicalKey": "cricclubs:account:2102795", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:www-kpByi-_nXnqAdfVmQg", "cricclubs:NCCA:www-kpByi-_nXnqAdfVmQg"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/www-kpByi-_nXnqAdfVmQg", "https://cricclubs.com/MiLC/user/www-kpByi-_nXnqAdfVmQg"]
+    },
+    {
+      "displayName": "Zahid Zakhil", "canonicalKey": "cricclubs:account:5234482", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:2ISDMfB9RYsDOGcNSaDgIQ", "cricclubs:NCCA:2ISDMfB9RYsDOGcNSaDgIQ"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/NCCA/user/2ISDMfB9RYsDOGcNSaDgIQ", "https://cricclubs.com/MiLC/user/2ISDMfB9RYsDOGcNSaDgIQ"],
+      "notes": "Current 2026 MiLC roster matches NCCA. Legacy MiLC account 2501890 is deliberately not included."
+    },
+    {
+      "displayName": "Manav Nayak", "canonicalKey": "cricclubs:account:658792", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:4rfW4VrI-00OhN_mRnlP_g", "cricclubs:NCCA:4rfW4VrI-00OhN_mRnlP_g"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/MiLC/user/4rfW4VrI-00OhN_mRnlP_g", "https://cricclubs.com/NCCA/user/4rfW4VrI-00OhN_mRnlP_g"]
+    },
+    {
+      "displayName": "Ayan Desai", "canonicalKey": "cricclubs:account:786542", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:o55NicNGLb7LnLBUTkwEfw", "cricclubs:NCCA:o55NicNGLb7LnLBUTkwEfw", "cricclubs:SCCA:o55NicNGLb7LnLBUTkwEfw"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/MiLC/user/o55NicNGLb7LnLBUTkwEfw", "https://cricclubs.com/NCCA/user/o55NicNGLb7LnLBUTkwEfw", "https://cricclubs.com/SCCA/user/o55NicNGLb7LnLBUTkwEfw"]
+    },
+    {
+      "displayName": "Sahil Garg", "canonicalKey": "cricclubs:account:1604334", "status": "reviewed",
+      "sourceKeys": ["cricclubs:MiLC:RP1XEhiRDKaUZkF_7iIRiQ", "cricclubs:NCCA:RP1XEhiRDKaUZkF_7iIRiQ"],
+      "reviewedBy": "codex-source-evidence-review", "reviewedAt": "2026-09-21",
+      "evidenceRefs": ["docs/data/2026-09-21-grizzlies-cross-league-identities.md#verified-account-links", "https://cricclubs.com/MiLC/user/RP1XEhiRDKaUZkF_7iIRiQ", "https://cricclubs.com/NCCA/user/RP1XEhiRDKaUZkF_7iIRiQ"],
+      "notes": "User-requested collection exception to the U19 exclusion on 2026-09-21. This is not adult-eligibility evidence. Youth and senior competition records remain distinct."
+    }
+  ],
+  "candidates": [
+    {"displayName": "Carmi Le Roux", "status": "unreviewed", "reason": "Read-only audit found multiple database IDs; names alone are not linkage evidence."},
+    {"displayName": "Aarnav Iyer", "status": "unreviewed", "reason": "Read-only audit found multiple database IDs; names alone are not linkage evidence."}
+  ]
+}

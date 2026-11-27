@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { createServer } from "vite";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 
 import * as presentation from "./grizzliesMatchPresentation.js";
 
@@ -53,23 +55,21 @@ test("formats the same calendar date in positive and negative UTC offsets", () =
   }
 });
 
-test("report source omits redundant hero labels", () => {
-  const reportPath = fileURLToPath(new URL("../pages/AnalyticsGrizzliesMatchReport.tsx", import.meta.url));
-  const source = fs.readFileSync(reportPath, "utf8");
-  assert.doesNotMatch(source, />Match narrative</i);
-  assert.doesNotMatch(source, />Scorecard snapshot</i);
-  assert.doesNotMatch(source, />Match intelligence</i);
-  assert.match(source, />The deciding story</i);
-  assert.match(source, />Top performances</i);
-});
-
-test("report content is enclosed by a responsive gold perimeter frame", () => {
-  const reportPath = fileURLToPath(new URL("../pages/AnalyticsGrizzliesMatchReport.tsx", import.meta.url));
-  const source = fs.readFileSync(reportPath, "utf8");
-  assert.match(source, /data-testid="grizzlies-report-frame"/);
-  assert.match(source, /border-amber-300\/60/);
-  assert.match(source, /shadow-\[0_0_0_1px_rgba\(251,191,36,0\.12\),0_0_36px_rgba\(245,158,11,0\.10\)\]/);
-  assert.match(source, /p-3 sm:p-6 lg:p-8/);
+test("shared report renders one frame, preserved sections and escaped source content", async () => {
+  const server = await createServer({ server: { middlewareMode: true, hmr: false }, mode: "test", optimizeDeps: { noDiscovery: true, include: [], entries: [] } });
+  try {
+    const { GrizzliesMatchReportContent } = await server.ssrLoadModule("/src/components/GrizzliesMatchReportContent.tsx");
+    const html = renderToStaticMarkup(createElement(GrizzliesMatchReportContent, { report: {
+      match: { homeTeam: "East", awayTeam: "Valley", date: "2026-09-19" }, analysis: {}, evidence: {},
+      matchSummary: "<script>alert(1)</script>", sourceDataChecksum: "abc", reportStatus: "draft",
+    } }));
+    assert.equal((html.match(/data-testid="grizzlies-report-frame"/g) || []).length, 1);
+    for (const heading of ["Match Summary", "Top performances", "Critical Moments", "Turning Points", "Grizzlies Watch-out", "Grizzlies Game Plan"]) assert.ok(html.includes(heading), heading);
+    assert.doesNotMatch(html, />Match narrative<|>Scorecard snapshot<|>Match intelligence</i);
+    assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+    assert.match(html, /Rule-based option/);
+    assert.doesNotMatch(html, /ML estimate|Reviewed analysis only/);
+  } finally { await server.close(); }
 });
 
 test("formats the verified innings as compact hero score cards", () => {

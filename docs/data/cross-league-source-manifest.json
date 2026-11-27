@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "reviewedOn": "2026-09-22",
+  "purpose": "Offline descriptive role history only; no production or training admission",
+  "sources": [
+    {
+      "root": "legacy",
+      "file": "grizzlies-ncca-player-deliveries-v2.json",
+      "adapter": "ncca-long",
+      "options": {},
+      "sha256": "c1a70809608151f609783b5d1ff7ce57ca04affc99a10f3f2e54ba7b6bf4f828"
+    },
+    {
+      "root": "legacy",
+      "file": "ayan-scca-recent-five-validated-v1.json",
+      "adapter": "ayan-scca",
+      "options": {},
+      "sha256": "1dd7cd7c10de1c4be161503d724b1e79a0fcc1b096c320d9221ff30e86e55bef"
+    },
+    {
+      "root": "legacy",
+      "file": "harish-ncca-sbs-batting-validated.json",
+      "adapter": "harish",
+      "options": {
+        "allocatedOvers": 20,
+        "artifactValidated": true
+      },
+      "sha256": "ed2731ab5e3663cff61912caf5fd4c89d70014cb77ee433503f8be3768fc7de2"
+    },
+    {
+      "root": "legacy",
+      "file": "manav-sahil-winter-followups-validated.json",
+      "adapter": "winter-followups",
+      "options": {
+        "allocatedOvers": 20
+      },
+      "sha256": "b1a2974fa2d8d22cb2937ab968b64211bdaf73be88c8460a6535ba30859e896d"
+    },
+    {
+      "root": "legacy",
+      "file": "husnain-calgary-2025-validated-v1.json",
+      "adapter": "calgary",
+      "options": {},
+      "sha256": "0ed40e2cfb743d7bb17214bb08ae0436e0c4fedbe2c29c7d74fbcc1547bdc1d1"
+    },
+    {
+      "root": "legacy",
+      "file": "shivam-ncca-scenario-followups-validated.json",
+      "adapter": "shivam",
+      "options": {
+        "allocatedOvers": 20
+      },
+      "sha256": "e2b61ef8bca4d8e710d3c9e0c40fd268e1e0173286c121a6252778a3c03a2acc"
+    },
+    {
+      "root": "legacy",
+      "file": "ncca-NGTN98OwtxCdSJXTOHXudw-validated-evidence.json",
+      "adapter": "jan-eleven",
+      "options": {
+        "allocatedOvers": 20
+      },
+      "sha256": "f8472335e830901155e4fba0273e65ee63fa6be72c06ac2bc40c9b3469216ce0"
+    },
+    {
+      "root": "legacy",
+      "file": "ncca-L04Uk93K4-pPZk4lhe8Dvg-validated-evidence.json",
+      "adapter": "feb-twenty-two",
+      "options": {
+        "allocatedOvers": 20
+      },
+      "sha256": "1ca5adc187086c3456930fadb71faf15d11e73194e30842017c5f1f9b0ba0f72"
+    },
+    {
+      "root": "legacy",
+      "file": "ncca-sbs-HG_wxQigFkycxFjhyJn1QQ-validated-evidence.json",
+      "adapter": "sbs-normalized",
+      "options": {},
+      "sha256": "5d801d43b75edc2c7af884f59a2b30612fdca0ef6c642f225de23ebcc6eeb077"
+    },
+    {
+      "root": "workspace",
+      "file": "2026-09-22-uccl/husnain-uccl-seven-deliveries-validated-v1.json",
+      "adapter": "uccl",
+      "options": {},
+      "sha256": "d6aa0e47a965a2ceefd2e0d4bbf880feb7a8915202d319544a83c8d5bee323c1"
+    },
+    {
+      "root": "workspace",
+      "file": "2026-09-22-vedant-scca/scca-20251102-validated-v1.json",
+      "adapter": "scca-semifinal",
+      "options": {
+        "identities": {
+          "Vedant Jain": "cricclubs:account:1212222",
+          "Rahul Jariwala": "cricclubs:account:2003460",
+          "Ayan Desai": "cricclubs:account:786542"
+        },
+        "identityEvidenceFile": "2026-09-22-vedant-scca/identity-evidence.json"
+      },
+      "sha256": "b8266d0ddb1cdb9b65aa0cd062b3bb6ea5b962e0ee0804189092eba56a6cbb76"
+    },
+    {
+      "root": "workspace",
+      "file": "2026-09-22-vedant-scca/vedant-fall-followups-validated-v1.json",
+      "adapter": "vedant-scca",
+      "options": {},
+      "sha256": "0509b5dd557ba3e304e12873bccb4a659ad20491b769e162448fedef8991ca36"
+    }
+  ],
+  "notYetIndexed": [
+    {
+      "file": "husnain-calgary-remaining-validated-v1.json",
+      "reason": "40-over batting and DNB source adapter pending"
+    },
+    {
+      "file": "husnain-pcl-20260726-validated-v1.json",
+      "reason": "25-over source adapter pending"
+    },
+    {
+      "file": "husnain-ncca-winter-2026-audit-v1.json",
+      "reason": "Batting-only audit; excluded bowling and missing context require separate adapter"
+    }
+  ]
+}

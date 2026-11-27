@@ -1,0 +1,31 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { captureGit } from './capture-git.mjs';
+
+test('captures all refs and dirty staged/unstaged work without changing the original index or HEAD', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-git-fixture-'));
+  const repo = path.join(root, 'repo with spaces'); fs.mkdirSync(repo);
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: { ...process.env, GIT_OPTIONAL_LOCKS: '0' }, stdio: ['pipe', 'pipe', 'pipe'] });
+  git('init', '-b', 'main'); git('config', 'user.name', 'Recovery Test'); git('config', 'user.email', 'test@example.invalid');
+  fs.writeFileSync(path.join(repo, 'code'), 'base\n'); git('add', 'code'); git('commit', '-m', 'fixture');
+  git('branch', 'local-only');
+  fs.writeFileSync(path.join(repo, 'code'), 'staged\n'); git('add', 'code');
+  fs.writeFileSync(path.join(repo, 'code'), 'unstaged\n'); fs.writeFileSync(path.join(repo, 'untracked'), 'new\n');
+  const head = git('rev-parse', 'HEAD'); const index = fs.readFileSync(path.join(repo, '.git/index'));
+  const dest = path.join(root, 'output');
+  const records = captureGit(root, dest);
+  assert.equal(records.length, 1);
+  assert.equal(records[0].worktrees.length, 1);
+  assert.ok(records[0].refs.some(line => line.startsWith('refs/heads/local-only ')));
+  assert.match(fs.readFileSync(path.join(dest, 'repo-1/worktree-1/staged.patch'), 'utf8'), /\+staged/);
+  assert.match(fs.readFileSync(path.join(dest, 'repo-1/worktree-1/unstaged.patch'), 'utf8'), /\+unstaged/);
+  assert.ok(fs.existsSync(path.join(dest, 'repo-1/repository.bundle')));
+  assert.equal(git('rev-parse', 'HEAD'), head);
+  assert.deepEqual(fs.readFileSync(path.join(repo, '.git/index')), index);
+  assert.equal(fs.statSync(dest).mode & 0o777, 0o700);
+  assert.throws(() => captureGit(root, dest));
+});

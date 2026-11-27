@@ -202,8 +202,25 @@ export type CricketGrizzliesTurningPoint = {
   };
 };
 
-export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[] };
+export type LearningDisclosure = {
+  status: "fallback" | "shadow" | "promoted" | "invalidated";
+  modelVersion: string | null;
+  cutoff: string | null;
+  evaluatedScope: string[];
+  calibrated: boolean;
+  target?: string;
+  phase?: string;
+  reason?: string;
+};
+export type CricketTacticalForecast = { target: "over_runs" | "over_wicket" | "over_dot_fraction" | "entry_runs6" | "entry_dismissed6"; value: number; learning: LearningDisclosure; artifactHash: string };
+export type CricketTacticalClaim = { title: string; observation: string; action: string; team?: string; confidence?: string; evidenceRefs: string[]; classification?: string; bullets?: string[]; learning?: LearningDisclosure; forecasts?: CricketTacticalForecast[]; playerIds?: string[]; decisionId?: string };
 export type CricketTacticalGamePlan = {
+  crossLeagueEvidence?: {
+    version: number; cutoff: string; acceptedRoles: number; playerCount: number; evidenceHash: string; trainingReady: boolean;
+    strata: Array<{ playerKey: string; name: string; league: string; competition: string; year: string;
+      allocatedOvers: number; role: string; matches: number; runs: number; balls: number;
+      phaseRoles: number; startWindows: number; use: string }>;
+  };
   asOfDate: string;
   rosterBasis: string;
   sourceMatchIds: number[];
@@ -222,6 +239,7 @@ export type CricketTacticalGamePlan = {
 };
 
 export type CricketGrizzliesMatchAnalysisResponse = {
+  learning?: LearningDisclosure;
   match: {
     matchId: number;
     sourceMatchId: string;

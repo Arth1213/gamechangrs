@@ -46,10 +46,19 @@ export async function auditMigrations(root) {
     await add(item.path, item.owner, 'excluded');
   }
   try {
-    for (const name of await fs.readdir(path.join(root, 'supabase/migrations'))) {
-      if (name.endsWith('.sql') && !assigned.has(`supabase/migrations/${name}`)) errors.push(`Unassigned SQL: ${name}`);
+    // Discover independently of the catalog, including the analytics bootstrap.
+    // Do not inventory dependency copies, generated output or private runtime data.
+    const skipNames = new Set(['.git', '.superpowers', '.worktrees', 'node_modules', 'dist', 'dist-ssr', '__pycache__', '.pytest_cache', '.cache']);
+    async function discover(directory = '') {
+      for (const entry of await fs.readdir(path.join(root, directory), { withFileTypes: true })) {
+        const relative = directory ? `${directory}/${entry.name}` : entry.name;
+        if (skipNames.has(entry.name) || entry.name.startsWith('.venv') || ['bay-area-u15/storage', 'artifacts/reports'].includes(relative)) continue;
+        if (entry.isDirectory()) await discover(relative);
+        else if (entry.name.endsWith('.sql') && !assigned.has(relative)) errors.push(`Unassigned SQL: ${relative}`);
+      }
     }
-  } catch { errors.push('Missing migration directory'); }
+    await discover();
+  } catch { errors.push('Unable to inventory repository SQL'); }
   const counts = {};
   for (const item of files) counts[`${item.owner}:${item.disposition}`] = (counts[`${item.owner}:${item.disposition}`] || 0) + 1;
   return { ok: errors.length === 0, errors, counts, files };

@@ -23,8 +23,9 @@ python3.12 -m venv bay-area-u15/ml/.venv
 bay-area-u15/ml/.venv/bin/python -m pip install -r bay-area-u15/ml/requirements.lock
 npm run recovery:migrations
 npx tsc --noEmit -p tsconfig.app.json
-npm run build
 ```
+
+Do not build or serve the recovery frontend at this step. The tracked `.env` targets production; an ordinary `npm run build` embeds that configuration into its output even though building itself does not contact the backend. Build only after the Stage 4 executor establishes the isolated environment-loading procedure and verifies the resulting bundle's active Auth/API settings. Stage 3's build result proves compilation only; its `dist` output is not an isolated recovery artifact.
 
 Install the locked worker Playwright browser in that new environment when the restore drill is authorized. Demonstrate an offline Chromium launch before claiming ingestion/PDF prerequisites work. Do not run ingestion, queue processors, learning, publication, or mail commands as installation tests. Existing lint debt is separately recorded; do not describe this candidate as lint-clean.
 

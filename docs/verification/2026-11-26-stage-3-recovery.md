@@ -12,13 +12,20 @@ Date: November 26, 2026, Los Angeles. Scope: isolated branch `codex/consolidate-
 
 ## Test evidence
 
-Current full run: **420 passed, 0 failed, 0 skipped**: 128 root/frontend/recovery, 265 API/worker, 27 Python. TypeScript app check and production Vite build passed. The Vite large-chunk warning remains. Lint remains **54 errors / 47 warnings**, identical to the Stage 2 count; this is not a lint-clean release.
+Final full run after review fixes: **423 passed, 0 failed, 0 skipped**: 131 root/frontend/recovery, 265 API/worker, 27 Python. TypeScript app check and production Vite build passed. The Vite large-chunk warning remains. Lint remains **54 errors / 47 warnings**, identical to the Stage 2 count; this is not a lint-clean release. The ordinary build proves compilation only and embeds the existing production Auth configuration; it was not served/deployed or certified as isolated recovery output.
 
 The backend suite used the preserved disposable PostgreSQL 18.4 server on loopback port 54876 and the `learning_test` database with production DB/Auth/AI environment settings unset. Cached historical test fixtures stayed private. Local synthetic/model regression tests do not activate production learning or prove prospective model quality. Supabase's accessible live servers report Postgres 17.6; the temporary test server is not a production-version/full-Supabase compatibility certification.
 
 Reproduce the commands and fixtures using the [Stage 2 test instructions](2026-11-26-stage-2-consolidation.md#test-isolation-and-reproducibility). Stage 3 logs are retained in `.superpowers/sdd/2026-11-26-recovery-wiring-stage-3/` in this candidate (ignored local evidence, not portable archive content). Preflight examples were checked and correctly rejected until filled; a synthetic complete configuration passes without making external requests.
 
-Independent whole-stage review: pending at this checkpoint; results will be appended before handoff.
+Independent whole-stage review: one fresh reviewer inspected `c88f925..09c1b0b`. Four Important findings were accepted and fixed in one pass; no Critical or Minor findings. No second review was used.
+
+1. Independent SQL discovery now traverses source beyond the top-level migration folder; an omitted bootstrap and nested SQL fail the audit. Regression failed before the fix and passed afterward. Dependency, generated and private runtime directories remain excluded.
+2. Equal anon keys on both sides no longer bypass detectable hosted-project/issuer conflicts. Regression failed before the fix and passed afterward; privileged identical keys are also rejected. Opaque key validity is still explicitly unverified.
+3. The unsafe early ordinary-build instruction was removed from the recovery guide. An actual artifact check confirmed one generated bundle contained the production Auth project. Building/serving the restored frontend is now explicitly gated on Stage 4's isolated environment procedure; no new safe-build claim is made.
+4. The real Vite proxy test now isolates both cwd-based config loading and Vite's env directory, and asserts the upstream before making HTTP. A hostile private-env fixture failed before the fix and passed afterward without contacting its override.
+
+All 423 tests, types and compilation then passed. Diff/JSON/local-link checks passed; the secret-pattern review's sole credential-URI match was a synthetic `production.example` negative-test fixture, not a credential. Deferred Minor findings: none.
 
 ## Service audit outcome
 
@@ -41,6 +48,10 @@ Render/Lovable dashboards require owner login. Current deployed commit, private 
 2. Use available management CLI/read APIs, recording signed-out dashboards as unavailable. Cost: account-side hosting/provider settings are not fully certified.
 3. Preserve the conflicting main-app project mappings. Cost: production data/Auth/Storage recovery cannot be certified until ownership/intent is resolved.
 4. Keep startup behind the Stage 4 isolation gate. Cost: this checkpoint is not a complete one-command reinstall.
+5. Keep full restore, migration replay and actual key validity at Stage 4, as set aside by the reviewer. Cost: no usable restored-application certification yet.
+6. Keep owner-only dashboard/provider checks blocked or untested, as set aside by the reviewer. Cost: not every service connection is verified.
+7. Keep merge/deployment/encryption/key/cloud receipts at their later approval gates, as set aside by the reviewer. Cost: no published candidate or current certified cloud archive yet.
+8. Retain pre-existing lint debt rather than expand into unrelated app changes. Cost: 54 errors/47 warnings remain.
 
 ## Next gate
 

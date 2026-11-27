@@ -16,10 +16,17 @@ function localUrl(value, protocols) {
     return url;
   } catch { return null; }
 }
-function publicKey(value) {
+function publicKey(value, authOrigin) {
   if (typeof value !== 'string' || !value) return false;
   if (/^sb_publishable_[A-Za-z0-9_-]+$/.test(value)) return true;
-  try { return value.split('.').length === 3 && JSON.parse(Buffer.from(value.split('.')[1], 'base64url').toString()).role === 'anon'; }
+  try {
+    if (value.split('.').length !== 3) return false;
+    const claims = JSON.parse(Buffer.from(value.split('.')[1], 'base64url').toString());
+    if (!record(claims) || claims.role !== 'anon' || Object.hasOwn(claims, 'ref')) return false;
+    if (claims.iss === undefined || ['supabase', 'supabase-demo'].includes(claims.iss)) return true;
+    const issuer = localUrl(claims.iss, ['http:']);
+    return Boolean(issuer && !issuer.username && !issuer.password && issuer.origin === authOrigin?.origin && issuer.pathname.replace(/\/$/, '') === '/auth/v1');
+  }
   catch { return false; }
 }
 
@@ -38,7 +45,7 @@ export function checkLocalConfig(input) {
   const apiAuth = localUrl(api.SUPABASE_URL, ['http:']);
   const isOrigin = url => url && !url.username && !url.password && url.pathname === '/';
   if (!isOrigin(frontAuth) || !isOrigin(apiAuth) || frontAuth.href !== apiAuth.href) errors.push('Auth endpoints must be the same explicit loopback HTTP origin');
-  if (!publicKey(frontend.VITE_SUPABASE_PUBLISHABLE_KEY) || api.SUPABASE_ANON_KEY !== frontend.VITE_SUPABASE_PUBLISHABLE_KEY) errors.push('Frontend and API must use the same public anon/publishable key, never a privileged key');
+  if (!publicKey(frontend.VITE_SUPABASE_PUBLISHABLE_KEY, frontAuth) || api.SUPABASE_ANON_KEY !== frontend.VITE_SUPABASE_PUBLISHABLE_KEY) errors.push('Frontend and API must use the same public local anon/publishable key without a hosted-project or issuer conflict, never a privileged key');
   const database = localUrl(api.DATABASE_URL, ['postgres:', 'postgresql:']);
   if (!database || database.pathname.length < 2) errors.push('DATABASE_URL must name a loopback database without query overrides');
   if (api.DATABASE_SSL_MODE !== 'disable') errors.push('Local DATABASE_SSL_MODE must be disable');

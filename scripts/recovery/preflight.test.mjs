@@ -41,10 +41,32 @@ test('rejects remote, mismatched and disguised targets', () => {
 test('rejects privileged keys, missing keys and frontend key disagreement', () => {
   for (const value of ['', 'sb_secret_fake', `e30.${Buffer.from('{"role":"service_role"}').toString('base64url')}.x`]) {
     const input = fixture(); input.frontend.VITE_SUPABASE_PUBLISHABLE_KEY = value;
+    input.api.SUPABASE_ANON_KEY = value;
     assert.equal(checkLocalConfig(input).ok, false);
   }
   const input = fixture(); input.api.SUPABASE_ANON_KEY = 'sb_publishable_different';
   assert.equal(checkLocalConfig(input).ok, false);
+});
+
+test('rejects identical anon keys declaring hosted project or mismatched issuer', () => {
+  for (const claims of [
+    { role: 'anon', ref: 'snlutvotzeijzqdwlank' },
+    { role: 'anon', ref: 'another-hosted-project' },
+    { role: 'anon', iss: 'https://production.example/auth/v1' },
+    { role: 'anon', iss: 'http://127.0.0.1:54322/auth/v1' },
+  ]) {
+    const input = fixture();
+    const key = `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.test-signature`;
+    input.frontend.VITE_SUPABASE_PUBLISHABLE_KEY = key; input.api.SUPABASE_ANON_KEY = key;
+    assert.equal(checkLocalConfig(input).ok, false, JSON.stringify(claims));
+  }
+  for (const iss of ['supabase-demo', 'supabase', 'http://127.0.0.1:54321/auth/v1']) {
+    const input = fixture();
+    const key = `e30.${Buffer.from(JSON.stringify({ role: 'anon', iss })).toString('base64url')}.test-signature`;
+    input.frontend.VITE_SUPABASE_PUBLISHABLE_KEY = key; input.api.SUPABASE_ANON_KEY = key;
+    assert.equal(checkLocalConfig(input).ok, true);
+    assert.equal(checkLocalConfig(input).summary.credentialsVerified, false);
+  }
 });
 
 test('requires explicit disabled side effects and rejects unknown settings without echoing them', () => {

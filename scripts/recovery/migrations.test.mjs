@@ -34,6 +34,25 @@ test('new unassigned SQL fails instead of disappearing from recovery', async t =
   assert.match((await auditMigrations(root)).errors.join(' '), /Unassigned/);
 });
 
+test('independent discovery catches an unlisted base schema and nested source SQL', async t => {
+  const { root } = await fixture(t);
+  await fs.mkdir(path.join(root, 'bay-area-u15'));
+  await fs.writeFile(path.join(root, 'bay-area-u15/bay_area_u15_schema.sql'), 'select 3;');
+  assert.equal((await auditMigrations(root)).ok, false, 'base schema cannot disappear by removing its catalog entry');
+  await fs.mkdir(path.join(root, 'supabase/migrations/nested'));
+  await fs.writeFile(path.join(root, 'supabase/migrations/nested/missed.sql'), 'select 4;');
+  assert.match((await auditMigrations(root)).errors.join(' '), /nested\/missed\.sql/);
+});
+
+test('dependency and generated SQL is excluded from source discovery', async t => {
+  const { root } = await fixture(t);
+  for (const directory of ['node_modules/package', 'bay-area-u15/storage/private', 'dist/assets']) {
+    await fs.mkdir(path.join(root, directory), { recursive: true });
+    await fs.writeFile(path.join(root, directory, 'generated.sql'), 'select 1;');
+  }
+  assert.equal((await auditMigrations(root)).ok, true);
+});
+
 test('duplicate ownership, duplicate versions and missing files fail closed', async t => {
   const { root, sql, catalog, save } = await fixture(t);
   catalog.targets.analytics = { manifest: 'migration-manifests/main.txt', bootstrap: [] };

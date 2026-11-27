@@ -1,6 +1,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getCorsHeaders, handleCors } from "../_shared/cors.ts";
+import { requireAuthenticatedUser } from "../_shared/auth.ts";
 
 type ChatHistoryMessage = {
   role: "user" | "assistant";
@@ -512,6 +513,9 @@ serve(async (req) => {
   const corsHeaders = getCorsHeaders(req);
 
   try {
+    // Gateway JWT verification also accepts the public anon key. Resolve a
+    // real user before report-only requests can spend the server's AI credits.
+    await requireAuthenticatedUser(req);
     const body = (await req.json()) as ChatRequest;
     const question = asString(body.question, 600);
     const report = asRecord(body.report);
@@ -638,12 +642,15 @@ ${JSON.stringify(compactReport)}`;
     });
   } catch (error) {
     console.error("analytics-player-report-chat error:", error);
+    const status = typeof (error as { status?: unknown })?.status === "number"
+      ? Number((error as { status: number }).status)
+      : 500;
     return new Response(
       JSON.stringify({
         error: error instanceof Error ? error.message : "Player report chat failed.",
       }),
       {
-        status: 500,
+        status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       },
     );

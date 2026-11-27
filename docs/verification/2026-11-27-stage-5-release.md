@@ -1,12 +1,30 @@
 # Stage 5 release gate
 
+## Published application and final dependency follow-up
+
+The consolidation source through `b786b3556b667d87df69534387c8f3d4e291fe7a` is merged and pushed to main. Lovable's native publish completed with “Your website was updated” on November 27 around 12:06 PM PST. A real signed-in browser reload observed new assets `index-DKnCT_Uv.js`, `App-BBcvMkxz.js`, `client-_tPPncHI.js` and `index-DyDwQaHh.css`, replacing the prior asset set. This is host publication and live asset evidence, not an exposed Lovable deployment commit field.
+
+Post-publication UI checks loaded the protected player assessment, 12 completed West fixtures, match 2376 and all three playoff briefings. The Dallas native print preview contained three pages and visibly retained the dark background, red border, combined logos and cards; it was cancelled without printing. No relevant browser console errors were observed. These checks do not certify a fresh Google OAuth round trip or the separate authenticated server-PDF download.
+
+The onboarding source receipt was reconciled: raw `index.ts` SHA-256 is `9b3ab200c88e300a0143aad52563d025a509f2822441980fc7d4fe1e736f7032`, matching local Git. Shared auth and CORS file hashes also match the reported source. The deployment receipt's `607df404b0d85e86e02e178e7ea4abc15da00db99b38aa5594a80bc6450ca2c6` describes files plus settings, not the raw file; its serialization was not independently reproducible and the deployed bundle was not downloaded. Safe live probes confirm route existence and anonymous denial, not email delivery.
+
+### Dependency security follow-up
+
+Render's install warning prompted a fresh production-dependency audit. The API lock had `body-parser` 2.2.2, which matches the pre-auth compressed-request crash advisory [GHSA-27r3-jxmh-p828](https://github.com/advisories/GHSA-27r3-jxmh-p828). The dependency and middleware were unchanged from original main, so rollback would not remove the exposure. No malicious production probe or observed exploitation is claimed. The proxy trust misconfiguration required by [GHSA-jqcg-44mw-7w3h](https://github.com/advisories/GHSA-jqcg-44mw-7w3h) is absent; production leaves proxy trust disabled.
+
+The scoped lockfile update retains Express 5.2.1 and resolves body-parser 2.4.0, proxy-addr 2.0.8 and qs 6.17.1 with their required transitive updates. Two runtime-resolution minimum-version checks failed before the update and passed after; a third local HTTP check preserves plain/compressed JSON, form parsing, invalid-body 400 and oversized-body 413 behavior. Fresh `npm audit --omit=dev` reports zero findings for **bay-area-u15 only**, not a complete platform security certification. A separate reviewer approved this patch pending the full suite and deployed revision verification.
+
+Full patch validation passed **463 tests** (167 root, 59 API, 210 worker, 27 Python), TypeScript and isolated production build in `parser-patch-reviewed/`. The preceding sandboxed run failed only at macOS Chromium launch permission checks and is retained as `parser-patch-final/`; it is not counted as passing. The reviewed rerun used the same clean environment and loopback-only transport guard with permission for local Chromium. Production remediation still requires the patched Render deployment, recorded in the final release receipt.
+
+Lovable's automatic security scan still reports a warning group for existing public SELECT access to coaching availability/category/rating tables and an informational public profile-picture listing notice. Those existing marketplace permissions were left unchanged; no “Fix all” or warning suppression was used. Existing lint debt and external-provider/recovery limits remain disclosed below.
+
 ## Integration and deployment follow-up, November 27
 
 - Normal fast-forward merge and non-force push placed `c7b5559d19961f9aa1638a9d4890a24cee4afe20` on GitHub main. Candidate/main trees matched exactly. All 42 original untracked file contents remained byte-identical in main and in an additional owner-only backup. The overlapping design document is now tracked; its separate original remains preserved. Rollback branch: `backup/pre-stage5-main-20261127` at original main `2d265a3`. No worktree or branch was removed.
 - An additional full suite on the merged tree passed all 455 tests, types and build (`merged-c7b5559/`). Render auto-deployment `dep-dc4u1gu0tbcc73dl15m0` showed exact source `c7b5559`, `PDF_RUNTIME_OK`, and live success at 11:59:05 AM PST.
-- Lovable confirmed source sync and deployed only `request-series-onboarding` to `snlutvotzeijzqdwlank`, with its existing JWT check. Independent safe probes returned onboarding OPTIONS 204 and anonymous POST 401; the first probe expected 200 for OPTIONS, was retained as failed harness expectation, and was corrected to the observed successful gateway 204 for the second run. Health 200 and anonymous portal/plan 401 also passed. No onboarding record or email was created. The initially reported submitted-source checksum is being reconciled; it is not raw-file parity proof.
+- Lovable confirmed source sync and deployed only `request-series-onboarding` to `snlutvotzeijzqdwlank`, with its existing JWT check. Independent safe probes returned onboarding OPTIONS 204 and anonymous POST 401; the first probe expected 200 for OPTIONS, was retained as failed harness expectation, and was corrected to the observed successful gateway 204 for the second run. Health 200 and anonymous portal/plan 401 also passed. No onboarding record or email was created. Source-checksum interpretation is recorded above.
 - Lovable automatically added commits `d6366cd` (generated types/preview auth storage) and `8881e01` (inert north-star metadata). These were fetched and reviewed, not overwritten or assumed safe. Reviewer found no Critical/Important regression; production/custom domains retain local auth storage. Five actual-module regression checks cover production storage, project spoofing, trusted editor origins/reply matching, new live preview hosts, and logout clearing. The new live-host check failed against the prior source and passed against the generated update.
-- Fresh synchronized-source validation passed **460 tests** (167 root, 56 API, 210 worker, 27 Python), types and build, preserved in `synced-lovable-8881e01/`. These are local automated checks, not delivery or paid-provider certification. Frontend publication and final receipts are still in progress.
+- Fresh synchronized-source validation passed **460 tests** (167 root, 56 API, 210 worker, 27 Python), types and build, preserved in `synced-lovable-8881e01/`. These are local automated checks, not delivery or paid-provider certification. Subsequent publication and dependency follow-up are recorded above.
 
 ## Release execution, November 27, 11:55 AM PST
 
@@ -16,9 +34,9 @@ A fresh full suite on source `9c35ca0fa70e3ddd967ff9fde4ac6da91ec618e0` finished
 
 After deployment, health returned 200 and the existing signed-in session loaded the portal and Aakarshit Gomeil's actual protected player assessment. The build proves browser installation and PDF generation in Render's build environment, not a delivered email. An attempted authenticated server-PDF diagnostic was unavailable because the browser's raw-CDP interface does not support setting request headers. No headers were installed, no mail was sent and no secret was exported; the diagnostic tab was closed and its in-memory credential reference cleared. The actual server PDF download remains an explicit post-deployment verification limit, not a passing test.
 
-Integration/publication receipts follow below when observed. Scoped onboarding deployment is still required on the live Lovable backend before frontend publication. Optional Edge report functions stay inactive. Stage 6 encrypted personal OneDrive recovery remains separate and incomplete. Earlier gate entries below are retained as historical evidence.
+Integration/publication receipts are recorded above. Optional Edge report functions stay inactive. Stage 6 encrypted personal OneDrive recovery remains separate and incomplete. Earlier gate entries below are retained as historical evidence, not current blockers.
 
-## Latest continuation, November 27
+## Historical pre-integration continuation, November 27
 
 **Stage 5 remains incomplete. Tested blocker fixes are on the isolated candidate. Main is still `2d265a3553932288bd634002218d38f0e9d92041`, with no push or host publication. A minimal reviewed repair WAS applied to the live main-app database. No analytics migration, function deployment, credential or DNS change was made.**
 
@@ -67,7 +85,7 @@ No existing rows were deleted or edited. Prepared SQL SHA-256: `0fb02263472d3c1b
 
 After this repair the existing signed-in production session still loaded the Grizzlies squad, all three playoff links, 12 completed West fixtures and the Dallas plan with its print control. No relevant console errors were observed. This verifies the existing published application after the policy repair, not the unpublished candidate or a fresh OAuth round trip. The October upcoming-date labels are pre-existing content; this release did not ingest or rewrite season data.
 
-### Current provider evidence and remaining gates
+### Historical provider evidence and then-remaining gates
 
 - Resend owner access verified: existing `helloarth09` account, `game-changrs.com` verified sender domain and existing GameChangrs sending-key metadata. No key revealed or email sent.
 - Firecrawl existing owner/team access and masked default-key metadata verified. Dashboard showed 200,540 credits and no seven-day usage. No scrape or new account/key created.

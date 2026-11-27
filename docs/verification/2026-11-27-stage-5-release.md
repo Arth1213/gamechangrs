@@ -27,7 +27,7 @@ All original worktrees, local captures, failed attempts and backups remain prese
 | Production portal | Existing signed-in session loads Grizzlies portal, three playoff plan links, 12 completed West fixtures and the Dallas plan with expected cards/print control | This verifies current published behavior, not a new release, fresh OAuth flow, print output or external provider calls |
 | Google OAuth | Production client origin and callback match `game-changrs.com` and live `snlut…`; one enabled and one disabled client-secret entry; client recently used | Consent remains External/Testing, no test users listed; publishing disabled pending Branding configuration. No new sign-in round trip or secret recovery test; this does not establish a current login failure |
 | Resend | Live Lovable secret name present | Provider dashboard redirects to sign-in; owner access, sender-domain status and key validity remain unverified. No email sent |
-| OpenAI | Render secret name present; repository Edge helpers depend on OpenAI | Provider dashboard redirects to sign-in. Live Lovable custom-secret list does not include `OPENAI_API_KEY`; deployed function source parity is unresolved. No paid request made |
+| OpenAI | Saved account login succeeded; Personal organization/Default project accessible; `game-changrs-api` and `game-changrs` key metadata show Active; Render secret name present | These key identities were not matched to the deployed secret. Live Lovable custom-secret list does not include `OPENAI_API_KEY`; deployed function source parity is unresolved. No paid request made |
 | Firecrawl | Live Lovable secret name present; prior Lovable connection observed in Stage 3 | Provider dashboard redirects to sign-in. Account/credits/key validity not verified; no scrape made |
 
 The live Lovable custom-secret names observed are `FIRECRAWL_API_KEY`, `RESEND_API_KEY` and `LOVABLE_API_KEY`. Presence is configuration evidence, not successful external operation or a recoverable secret backup.
@@ -54,7 +54,7 @@ The separately accessible CLI target `tpieg…` has 12 functions but is **not** 
 
 ### External provider ownership and recovery
 
-Existing Resend, OpenAI API and Firecrawl account access is needed to finish account/configuration verification. Sign-in is preferable to copying secrets into chat. Do not create replacement accounts, rotate keys, enable Lovable's separate built-in Emails feature or change existing project bindings as a shortcut. Any real mail, billable AI or billable scrape smoke test requires an explicit bounded test decision.
+Existing Resend and Firecrawl account access is needed to finish account/configuration verification. Their Google sign-in flows reached confirmation screens; no account creation or final consent was submitted. OpenAI's saved account login succeeded during the follow-up: the two GameChangrs-named active keys show last-used dates May 4 and April 28, 2026 respectively, not evidence of a fresh working application request. This supersedes the earlier sign-in-required status in the initial private receipt. Sign-in is preferable to copying secrets into chat. Do not create replacement accounts, rotate keys, enable Lovable's separate built-in Emails feature or change existing project bindings as a shortcut. Any real mail, billable AI or billable scrape smoke test requires an explicit bounded test decision.
 
 ## Next execution gate
 

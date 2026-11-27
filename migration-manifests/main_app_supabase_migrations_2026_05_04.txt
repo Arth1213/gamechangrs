@@ -34,3 +34,4 @@ supabase/migrations/20260504222500_fix_players_rls_recursion.sql
 supabase/migrations/20260505084500_public_site_metric_snapshot.sql
 supabase/migrations/20260505101500_add_profile_career_summaries.sql
 supabase/migrations/20260505104812_fix_public_marketplace_view_security_invoker.sql
+supabase/migrations/20260906235256_225e05fc-69fd-41d8-b44e-0215850d12a5.sql

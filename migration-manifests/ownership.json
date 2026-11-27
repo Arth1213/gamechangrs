@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "targets": {
+    "main-app": {
+      "configuredDeploymentProjectRef": "tpiegapsjeetvwsybjiu",
+      "observedProductionFrontendProjectRef": "snlutvotzeijzqdwlank",
+      "reconciliationStatus": "blocked: deployment target and published frontend differ; do not redirect or migrate either automatically",
+      "manifest": "migration-manifests/main_app_supabase_migrations_2026_05_04.txt",
+      "bootstrap": []
+    },
+    "analytics": {
+      "projectRef": "azgebbtasywunltdhdby",
+      "manifest": "migration-manifests/analytics_local_ops_owned_by_azgebbtasywunltdhdby_2026_05_04.txt",
+      "bootstrap": ["bay-area-u15/bay_area_u15_schema.sql"]
+    }
+  },
+  "excluded": [
+    {
+      "path": "supabase/migrations/20251211061055_5191551a-00d0-41c6-b523-fab609d64927.sql",
+      "owner": "main-app",
+      "reason": "Historical alternate coaching bootstrap creates tables already created by the curated earlier bootstrap; do not replay both. Preserve for provenance.",
+      "replacedBy": "supabase/migrations/20251210000001_create_coaching_marketplace.sql"
+    }
+  ]
+}

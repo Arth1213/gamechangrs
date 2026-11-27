@@ -1,5 +1,15 @@
 # Stage 5 release gate
 
+## Release execution, November 27, 11:55 AM PST
+
+The owner entered the Render sending key and explicitly authorized completion. `RESEND_API_KEY` is now present (masked; value never exported). `PLAYWRIGHT_BROWSERS_PATH=0` was added to keep the browser binaries inside the installed application. The Render build command now performs `npm ci`, `npx playwright install chromium`, and an offline Chromium launch/PDF smoke that checks the `%PDF-` signature. It printed `PDF_RUNTIME_OK`. Configuration-triggered deployment `dep-dc4tu0mi0phs73bkb52g` of original main `2d265a3553932288bd634002218d38f0e9d92041` became live at 11:51:42 AM PST. No database, DNS or credential value was changed by this configuration work.
+
+A fresh full suite on source `9c35ca0fa70e3ddd967ff9fde4ac6da91ec618e0` finished at `2026-11-27T19:47:28.758Z`: 162 root, 56 API, 210 worker and 27 Python tests passed, plus TypeScript and isolated build. Logs are preserved under `remediation-x9sRUR/release-key-added/`.
+
+After deployment, health returned 200 and the existing signed-in session loaded the portal and Aakarshit Gomeil's actual protected player assessment. The build proves browser installation and PDF generation in Render's build environment, not a delivered email. An attempted authenticated server-PDF diagnostic was unavailable because the browser's raw-CDP interface does not support setting request headers. No headers were installed, no mail was sent and no secret was exported; the diagnostic tab was closed and its in-memory credential reference cleared. The actual server PDF download remains an explicit post-deployment verification limit, not a passing test.
+
+Integration/publication receipts follow below when observed. Scoped onboarding deployment is still required on the live Lovable backend before frontend publication. Optional Edge report functions stay inactive. Stage 6 encrypted personal OneDrive recovery remains separate and incomplete. Earlier gate entries below are retained as historical evidence.
+
 ## Latest continuation, November 27
 
 **Stage 5 remains incomplete. Tested blocker fixes are on the isolated candidate. Main is still `2d265a3553932288bd634002218d38f0e9d92041`, with no push or host publication. A minimal reviewed repair WAS applied to the live main-app database. No analytics migration, function deployment, credential or DNS change was made.**

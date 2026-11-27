@@ -1,6 +1,18 @@
 # Service verification and recovery access
 
-**Latest status, November 27, Stage 5:** [Release gate findings](../verification/2026-11-27-stage-5-release.md). Provider owner access is verified; fresh suites pass 455 tests plus TypeScript/build. The reviewed role/RPC correction and service-only contact table were applied to the live main-app database, preserving all existing rows. Signed-in Grizzlies/Dallas access still works. Main and host deployments remain unchanged. Release is held for the missing Render email key and PDF runtime verification; onboarding still requires a scoped live deployment. Optional Edge PDF/chat remain undeployed. No real email, paid AI or scrape test passed or was attempted. The Stage 3 tables below are historical, not a statement that later checks remain undone.
+**Latest status, November 27, Stage 5:** [Release execution and findings](../verification/2026-11-27-stage-5-release.md). Fresh suites pass 455 tests plus TypeScript/build. The reviewed live role/contact repair preserves existing rows. Owner-added Render `RESEND_API_KEY` is present; the configured Chromium install and offline PDF smoke passed and the original main revision was redeployed successfully. Signed-in protected report HTML loads. Actual server-PDF download and real mail delivery are not certified. Scoped onboarding deployment and main integration/publication receipts are still pending. Optional Edge PDF/chat remain undeployed; no paid AI/scrape test ran. The Stage 3 tables below are historical, not current missing-work claims.
+
+### Render PDF recovery configuration added November 27
+
+- Root: `bay-area-u15`; branch: `main`; start: `npm run api:start` (unchanged).
+- Add `PLAYWRIGHT_BROWSERS_PATH=0` to both build/runtime environment. Preserve existing variable values; owner supplies `RESEND_API_KEY` directly from the authorized Resend account.
+- Build command (contains no credentials):
+
+```sh
+npm ci && npx playwright install chromium && node -e "const {chromium}=require('playwright'); (async()=>{const b=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']}); try {const p=await b.newPage(); await p.setContent('<html><body>PDF runtime check</body></html>'); const pdf=await p.pdf({format:'A4',printBackground:true}); if(pdf.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF runtime check failed'); console.log('PDF_RUNTIME_OK');} finally{await b.close();}})().catch(e=>{console.error(e);process.exit(1);});"
+```
+
+Eight environment names are now present: `DATABASE_SSL_MODE`, `DATABASE_URL`, `OPENAI_API_KEY`, `PLAYWRIGHT_BROWSERS_PATH`, `PORT`, `RESEND_API_KEY`, `SUPABASE_ANON_KEY`, `SUPABASE_URL`. Do not treat configuration presence or the offline build smoke as actual mail-delivery verification.
 
 Stage 3 read-only audit: November 26, 2026, Los Angeles. Exact observations are in [services-20261126.json](services-20261126.json). No production settings, databases, credentials or DNS were changed by that audit. No paid AI, scrape, test email or upload was performed.
 

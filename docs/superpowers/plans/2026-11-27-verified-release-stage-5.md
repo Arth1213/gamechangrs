@@ -37,10 +37,10 @@
 - [x] Verify Stage 4 artifact hashes and candidate source continuity. Run the existing pure recovery checks; expect no failures.
 - [x] Record current main/candidate/remote SHA, main index hash/status, worktree list and untracked path collisions. Preserve a new candidate bundle and private pre-release receipt; expect no original changes.
 - [x] Inspect signed-in GitHub access/default branch/rules/integration and Render repo/main/deploy revision/settings; inspect Lovable publish/domain/backend/function/secret-name inventory and the Google/AI/email/scrape dependencies. Never record credential values.
-- [ ] Inspect actual deployed app behavior and safe provider metadata. Determine whether missing functions/migrations are release-critical. No mail/payment/AI/scrape side effects during discovery.
+- [x] Inspect actual deployed app behavior and safe provider metadata. Determine whether missing functions/migrations are release-critical. No mail/payment/AI/scrape side effects during discovery.
 - [x] Write passed, failed, blocked and skipped checks. If release-critical owner access, schema or credential behavior is unverified, stop before merge/push and request only the missing action or decision.
 
-November 27 continuation verdict: release gate not passed. Provider ownership and the live role/contact-schema repair are verified. Minimal Task 2 remediation/tests/review were allowed before the gate to resolve its blockers; integration and publication remain gated. The remaining PDF email credential/runtime and scoped onboarding deployment are detailed in the Stage 5 verification record. No new overall approval loop is required.
+November 27 11:55 AM continuation verdict: integration gate passed after owner key entry, Render browser/PDF build smoke, fresh 455-test run and reviewer clearance. Actual authenticated PDF download and external mail/AI/scrape operations are not certified. Scoped onboarding deployment depends on GitHub source sync and gates frontend publication, not the preceding main push. No new overall approval loop is required.
 
 ### Task 2: Release validation and reviewed integration
 
@@ -50,7 +50,7 @@ November 27 continuation verdict: release gate not passed. Provider ownership an
 
 - [x] For any implementation fix, read relevant diagnosis/domain instructions, write a failing regression, implement minimally and rerun the complete affected suites. No unrelated feature/lint rewrite.
 - [x] Run root/API/worker/Python suites, type checks and isolated build with learning DB safeguards as in Stage 4; preserve logs. 455 tests, types and build passed; unchanged lint debt disclosed.
-- [ ] Run one fresh-context release review before main changes; resolve Important/Critical findings with regressions and tests, and record deferred Minor findings. Review completed; source findings resolved; Important Render PDF email dependency remains gated.
+- [x] Run one fresh-context release review before main changes; resolve Important/Critical findings with regressions and tests, and record deferred Minor findings. Reviewer follow-up cleared integration: no remaining Critical or Important findings; exact candidate publication checks remain required.
 - [ ] Recheck upstream, preserve rollback ref and handle any untracked-file collision by byte comparison and recoverable preservation. Merge the reviewed candidate normally into main; expect exact reviewed tree and preserved local work.
 - [ ] Push main without force only after tests/review and required service actions pass. Record remote SHA and automatic deployment ID.
 

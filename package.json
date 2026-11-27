@@ -4,6 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "recovery:check": "node scripts/recovery/preflight.mjs",
+    "recovery:migrations": "node scripts/recovery/migrations.mjs",
     "dev": "vite",
     "build": "vite build",
     "build:dev": "vite build --mode development",

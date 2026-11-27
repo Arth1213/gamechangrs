@@ -17,5 +17,5 @@
   "deployment": { "approved": false, "frontendRevisionReceipt": null, "apiRevisionReceipt": null, "functionRevisionReceipt": null, "rollbackReference": null },
   "archive": { "filename": null, "encrypted": false, "encryptionMethod": null, "sha256": null, "bytes": null, "independentKeyRecoveryReceipt": null },
   "oneDrive": { "accountType": "personal", "accountIdentityReceipt": null, "folder": "Game-Changrs-Backup", "localPath": null, "localHashReceipt": null, "remoteItemReceipt": null, "remoteVerificationReceipt": null },
-  "blockers": ["Live main-app Supabase ownership mismatch unresolved", "Fresh DB/Storage capture and full isolated restore not performed", "Private hosting/provider settings not fully verified", "No final encrypted archive or independent key recovery", "No verified remote OneDrive upload"]
+  "blockers": ["Live Lovable backend identified, but CLI app target role and function parity remain unresolved", "Fresh DB/Auth/Storage capture and full isolated restore not performed", "Provider operation tests and private credential recovery incomplete", "No final encrypted archive or independent key recovery", "No verified remote OneDrive upload"]
 }

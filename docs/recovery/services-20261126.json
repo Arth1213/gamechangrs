@@ -2,6 +2,7 @@
   "observedOn": "2026-11-26",
   "timezone": "America/Los_Angeles",
   "scope": "read-only observations; no production mutation or complete restore certification",
+  "signedInFollowUpRecordedAt": "2026-11-26T19:03:06-08:00",
   "services": [
     {
       "id": "github",
@@ -22,11 +23,13 @@
     {
       "id": "supabase-live-main-app",
       "identity": "snlutvotzeijzqdwlank",
-      "status": "management_access_blocked",
+      "status": "lovable_managed_backend_access_verified_restore_unverified",
       "code": "Tracked root .env and published frontend bundle agree on this project",
-      "live": { "publicAuthSettingsHttp": 200, "enabledAuthProviders": ["google", "email"], "listedInAccessibleManagementAccount": false },
-      "notVerified": ["database contents/roles/RLS", "Auth identities and redirects", "Storage buckets/object bytes", "deployed functions/secrets", "owner account and backup access"],
-      "recovery": "Sign into the owning Supabase organization or identify Lovable-managed project ownership; preserve this identity until resolved"
+      "live": { "publicAuthSettingsHttp": 200, "enabledAuthProviders": ["google", "email"], "listedInAccessibleManagementAccount": false, "supabaseDashboardResult": "You do not have access to this project", "managementSurface": "Lovable Game Changer Hub", "owner": "Arth Arun", "postgresVersion": "17.6.1.054", "databaseLocation": "Europe (Ireland)", "databaseSize": "Tiny; shared CPU; up to 0.5 GB RAM", "storageUsedGB": 0.32, "storageCapacityGB": 8, "activeFunctionCount": 9, "buckets": [{ "id": "profile-pictures", "public": true }, { "id": "analysis-videos", "public": true }], "newestListedDatabaseBackupUTC": "2026-11-26T07:48:18Z", "listedBackupDatesUTC": "2026-11-13 through 2026-11-26", "databaseExportControlPresent": true },
+      "functions": ["analyze-cricket", "analyze-gear-image", "contact-seller", "send-connection-email", "contact-form", "send-session-notification", "scrape-profile-url", "generate-career-summary", "cricclubs-player-analytics"],
+      "functionsNotListedButPresentOnConfiguredProject": ["request-series-onboarding", "analytics-player-report-chat", "send-report-pdf"],
+      "notVerified": ["portable database/Auth/roles/RLS capture", "Auth UUID preservation", "Storage object bytes and policies", "deployed function source parity and secrets recovery", "provider backup restore or portable export"],
+      "recovery": "Manage the actual live backend through the verified Lovable owner account. Preserve snlut identity; do not substitute accessible tpieg project. Stage 4 must prove export coverage and isolated restoration"
     },
     {
       "id": "supabase-configured-main-app",
@@ -45,33 +48,35 @@
       "identity": "azgebbtasywunltdhdby",
       "status": "partially_verified",
       "live": { "projectName": "game-changrs-cricket-analytics", "status": "ACTIVE_HEALTHY", "region": "us-east-2", "postgresVersion": "17.6.1.105", "authSettingsHttp": 200, "enabledAuthProviders": ["email"], "restSchemaHttp": 200, "storageHttp": 200, "buckets": [], "exposedTablesObserved": ["codex_schema_migrations", "player_series_threat_score", "grizzlies_game_plan", "grizzlies_match_analysis_report", "series", "match", "ball_event"] },
-      "notVerified": ["direct database restore/capture", "actual Render DATABASE_URL project binding", "all schemas and RLS", "learning-table availability outside exposed REST schema"],
+      "renderDatabaseBindingVerified": true,
+      "notVerified": ["direct database restore/capture", "all schemas and RLS", "learning-table availability outside exposed REST schema"],
       "recovery": "Existing Supabase management access; obtain current analytics DB connection through private owner secret storage, never from historical chat"
     },
     {
       "id": "render",
       "identity": "https://gamechangrs-cricket-api.onrender.com",
-      "status": "runtime_partially_verified_dashboard_blocked",
-      "live": { "healthHttp": 200, "healthStatus": "ok", "databaseName": "postgres", "seriesConfigCount": 6, "activeSeriesConfigCount": 6, "unauthenticatedPortalHttp": 401, "allowedOriginObserved": "https://game-changrs.com", "initialHealthAttempt": "timeout", "dashboard": "sign-in required" },
-      "expectedFromCodeAndHistoryOnly": { "root": "bay-area-u15", "start": "npm run api:start", "portDefault": 4010 },
-      "environmentNamesToVerify": ["DATABASE_URL", "DATABASE_SSL_MODE", "PORT", "SUPABASE_URL", "SUPABASE_ANON_KEY", "OPENAI_API_KEY", "OPENAI_MODEL", "LOVABLE_API_KEY", "RESEND_API_KEY", "T20_LEARNING_ENABLED", "LOCAL_OPS_ENABLE_UI"],
-      "notVerified": ["service ID/owner", "current commit", "root/build/start/health settings", "auto-deploy branch and trigger", "environment groups and secret values", "authorized private reports"],
-      "recovery": "Owner Render login; inspect settings/environment privately, preserve current Auth/DB project separation"
+      "status": "dashboard_configuration_and_health_verified_feature_tests_pending",
+      "live": { "healthHttp": 200, "healthStatus": "ok", "databaseName": "postgres", "seriesConfigCount": 6, "activeSeriesConfigCount": 6, "unauthenticatedPortalHttp": 401, "allowedOriginObserved": "https://game-changrs.com", "initialHealthAttempt": "timeout", "dashboard": "signed-in access verified", "workspace": "Game Changrs", "serviceId": "srv-d7nofd0k1i2s739qidl0", "repository": "Arth1213/gamechangrs", "branch": "main", "liveCommit": "2d265a3553932288bd634002218d38f0e9d92041", "deployId": "dep-db1dqb6q1p3s73f7kn20", "runtime": "Node", "plan": "Free", "region": "Oregon", "root": "bay-area-u15", "build": "npm install", "start": "npm run api:start", "autoDeploy": "On Commit", "healthCheckPath": "", "linkedEnvironmentGroups": [], "authProjectRef": "snlutvotzeijzqdwlank", "databaseProjectRef": "azgebbtasywunltdhdby", "databaseHost": "aws-1-us-east-2.pooler.supabase.com", "databasePort": "5432" },
+      "environmentNamesPresent": ["DATABASE_URL", "DATABASE_SSL_MODE", "PORT", "SUPABASE_URL", "SUPABASE_ANON_KEY", "OPENAI_API_KEY"],
+      "notVerified": ["credential validity and independent recovery", "runtime model overrides/default behavior", "authorized private reports"],
+      "recovery": "Owner Render access works. Preserve Auth/analytics DB separation; main pushes may auto-deploy. Do not save configuration changes during audit"
     },
     {
       "id": "lovable",
-      "identity": "Historical project e14399ba-fbf2-42cf-bf82-4c38048ee762; current identity unverified",
-      "status": "account_access_blocked",
-      "live": { "dashboard": "signed out" },
-      "notVerified": ["project ownership", "connected repo/branch", "domain binding", "publish/build version", "managed backend and AI gateway settings"],
-      "recovery": "Owner Lovable login and GitHub integration; historical project URL is a lead, not confirmed production identity"
+      "identity": "e14399ba-fbf2-42cf-bf82-4c38048ee762",
+      "status": "owner_domain_and_backend_verified_publish_revision_pending",
+      "live": { "dashboard": "signed-in access verified", "projectName": "Game Changer Hub", "workspace": "Arth's Lovable", "owner": "Arth Arun", "primaryDomain": "game-changrs.com", "domainStatus": "Active", "domainProviderLabel": "IONOS", "lovableAddress": "gamechangrs.lovable.app", "managedBackendProjectRef": "snlutvotzeijzqdwlank", "latestVisibleGitHubHistoryMessage": "feat: publish private Grizzlies playoff game plans and print layouts", "connectedServicesObserved": ["Firecrawl: App + chat"], "builtInEmailsControl": "Enable" },
+      "notVerified": ["GitHub integration repo/branch controls", "exact published frontend commit", "AI gateway key validity and billing", "portable backend and configuration export"],
+      "recovery": "Verified owner account manages production domain/backend. GitHub history is not proof of the currently published build revision. Preserve legacy Resend wiring; do not enable new built-in Emails as a repair"
     },
     {
       "id": "google-oauth",
-      "status": "dependency_confirmed_operation_unverified",
+      "status": "production_client_and_redirects_verified_login_untested",
       "code": "Frontend Supabase Google signInWithOAuth; both readable Auth settings enable google",
-      "notVerified": ["Google Cloud project/client ID", "client secret", "redirect URI/origin allowlists", "consent/publishing status", "interactive login"],
-      "recovery": "Owning Google Cloud account plus relevant Supabase Auth provider settings; no Google Calendar integration was established by this audit"
+      "live": { "cloudProjectId": "data-watch-480500-e2", "cloudProjectName": "My First Project", "clientName": "game-changrs", "clientId": "487652217446-nc5sml68n4tp4etfqvpld3iovqe30pm4.apps.googleusercontent.com", "clientMatchesLovable": true, "origins": ["https://game-changrs.com"], "redirectUris": ["https://snlutvotzeijzqdwlank.supabase.co/auth/v1/callback"], "lovableCredentialMode": "(Legacy) Your own credentials", "consentStatus": "Testing", "audience": "External", "listedTestUsers": 0 },
+      "separateNonProductionClient": { "cloudProjectId": "gamechangrs-auth", "clientName": "GameChangrs Web", "callbackProjectRef": "tpiegapsjeetvwsybjiu", "matchesLiveLovableClient": false },
+      "notVerified": ["client-secret recovery/validity", "interactive login", "consent readiness for intended audience"],
+      "recovery": "Use the verified production Cloud project, not its misleadingly named alternative. Testing status is an observation, not proof of login failure. No Google Calendar integration was established"
     },
     {
       "id": "openai-and-lovable-ai",
@@ -91,6 +96,7 @@
       "id": "firecrawl",
       "status": "dependency_confirmed_operation_unverified",
       "code": "cricclubs-player-analytics Edge Function search/scrape uses FIRECRAWL_API_KEY; absent on accessible configured project",
+      "live": { "lovableProjectConnection": "Firecrawl: App + chat", "connectionOwner": "Arth Arun" },
       "notVerified": ["key on live frontend project", "provider account/billing", "working scrape"],
       "recovery": "Owner Firecrawl account and secret recovery; no scraping invoked"
     },

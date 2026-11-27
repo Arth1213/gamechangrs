@@ -9,9 +9,9 @@ Canonical source: [Arth1213/gamechangrs](https://github.com/Arth1213/gamechangrs
 3. Give a new Codex session the [recovery prompt](docs/recovery/CODEX_RECOVERY_PROMPT.md).
 4. See [verification evidence](docs/verification/2026-11-26-stage-3-recovery.md) and [preserved source dispositions](docs/recovery/source-disposition-20261126.md).
 
-## Critical unresolved mapping
+## Live service mapping and remaining recovery gap
 
-The published site and tracked frontend configuration use Supabase `snlutvotzeijzqdwlank`. The deployment configuration points to `tpiegapsjeetvwsybjiu`. Only the latter and analytics project `azgebbtasywunltdhdby` are accessible through the current management login. **Do not substitute one project for another.** The live website's Auth/data/Storage recovery is not yet certified.
+The signed-in audit confirmed the live main-app backend `snlutvotzeijzqdwlank` is managed through Lovable's Game Changer Hub. Render uses that same project for Auth and `azgebbtasywunltdhdby` for analytics data. Google OAuth's production client and callback match the live backend. The separate CLI target `tpiegapsjeetvwsybjiu` is not the live frontend target, and its intended future role is unresolved. **Do not substitute one project for another.** Core hosting access and listed backups are now verified, but portable Auth/data/Storage capture and isolated restoration are not.
 
 ## Where is the recovery archive?
 

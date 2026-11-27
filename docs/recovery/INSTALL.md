@@ -31,7 +31,7 @@ Install the locked worker Playwright browser in that new environment when the re
 
 ## 3. Reconcile the live service identities first
 
-Read [SERVICES.md](SERVICES.md). Resolve the `snlut…` / `tpieg…` discrepancy through owner account access and deployment settings. Do not change URLs/keys to make the discrepancy disappear. A frontend Auth key must match the Auth project validating analytics API user tokens; the analytics PostgreSQL database can legitimately be a different project.
+Read [SERVICES.md](SERVICES.md). The signed-in audit identifies Lovable-managed `snlut…` as production Auth/main-app, and Render's analytics database as `azgeb…`. The separate CLI target `tpieg…` has a different function inventory and unresolved future role. Do not change URLs/keys to make that discrepancy disappear. A frontend Auth key must match the Auth project validating analytics API user tokens; the analytics PostgreSQL database can legitimately be a different project.
 
 Inventory Google OAuth client ownership/redirects, Edge Function deployment/config, Storage, Render environment names/settings, Lovable connected branch/published build and email/AI providers. Credential names or function status are not proof that the credential works. Recover values only through owner-authorized secret storage or regeneration. Never paste them into Git, logs, reports or a chat transcript.
 

@@ -27,13 +27,26 @@ Independent whole-stage review: one fresh reviewer inspected `c88f925..09c1b0b`.
 
 All 423 tests, types and compilation then passed. Diff/JSON/local-link checks passed; the secret-pattern review's sole credential-URI match was a synthetic `production.example` negative-test fixture, not a credential. Deferred Minor findings: none.
 
-## Service audit outcome
+## Initial service audit outcome (before owner sign-in)
 
 Read-only observed successes: GitHub repo/default branch/ref, public website and production Auth settings, accessible Supabase project health/REST schema/Storage/function metadata, Render health/database response and anonymous protected-route rejection, DNS records, local personal OneDrive directory presence. See [service evidence](../recovery/services-20261126.json) for exact scope and initial failed attempts.
 
-**Critical unresolved identity:** production frontend uses `snlutvotzeijzqdwlank`; deployment config names `tpiegapsjeetvwsybjiu`. The current management account accesses only the configured project and analytics `azgebbtasywunltdhdby`, not the live frontend project. No mapping was changed. An accessible project's healthy status cannot certify the live site's database/Auth/Storage recovery.
+**Initial unresolved identity:** production frontend uses `snlutvotzeijzqdwlank`; deployment config names `tpiegapsjeetvwsybjiu`. At this checkpoint the management account accessed only the configured project and analytics `azgebbtasywunltdhdby`, not the live frontend project. No mapping was changed. An accessible project's healthy status cannot certify the live site's database/Auth/Storage recovery.
 
-Render/Lovable dashboards require owner login. Current deployed commit, private environment bindings, Google OAuth client ownership/redirects, AI/mail/Firecrawl key validity, complete DNS ownership, personal OneDrive remote upload and independent encryption-key recovery are unverified. No paid/provider operation or unsolicited email was used to test them.
+Render/Lovable dashboards initially required owner login. Deployed commit, private environment bindings, Google OAuth client ownership/redirects, AI/mail/Firecrawl key validity, complete DNS ownership, personal OneDrive remote upload and independent encryption-key recovery were unverified. The signed-in follow-up below supersedes the account-access and configuration blockers where stated. No paid/provider operation or unsolicited email was used to test them.
+
+## Signed-in follow-up, November 26, 2026
+
+Authorized request: verify connections, keep main unchanged. Documentation-only follow-up to candidate `8039f4d`; no runtime or service configuration was edited.
+
+- **Live backend located:** Lovable Game Changer Hub, project `e14399ba-fbf2-42cf-bf82-4c38048ee762`, owned by Arth Arun. Its Google settings identify the live backend `snlutvotzeijzqdwlank`. The normal Supabase dashboard explicitly denies this project's access to the current Supabase account, but Lovable provides management access. No alternative project was substituted.
+- **Render wiring verified:** `Arth1213/gamechangrs`, `main`, live commit `2d265a3553932288bd634002218d38f0e9d92041`; root `bay-area-u15`, build `npm install`, start `npm run api:start`, auto-deploy On Commit, Node/Free/Oregon. Health-check path empty; no linked env groups. Auth URL is `snlut…`; PostgreSQL connection is analytics `azgeb…` through the session pooler on port 5432. Six env names recorded, no secret values in the audit artifacts. No Save, deploy or environment change was performed.
+- **Domain and source history:** Lovable lists `game-changrs.com` as Active/Primary (IONOS) and `gamechangrs.lovable.app` as the default address. Latest visible GitHub history message matches the playoff plan feature. Exact published frontend revision and GitHub integration branch controls remain unverified; a visible history item is not proof of publication.
+- **Google ownership/redirects verified:** live Lovable client matches the `game-changrs` client in Google Cloud `data-watch-480500-e2` (display name My First Project). Its origin is `https://game-changrs.com`; redirect is the exact `snlut…/auth/v1/callback`. The separately named `gamechangrs-auth` project uses another client with the `tpieg…` callback. Production consent is External/Testing, no test users listed, and Lovable marks its credential setup legacy. No Google sign-in attempt or configuration change was made; this is not a claim that login is broken.
+- **Recovery surfaces verified, not exercised:** live Lovable lists public `profile-pictures` and `analysis-videos` buckets, nine active Edge Functions, a database export control and daily restore points November 13–26 UTC. Newest observed backup: `2026-11-26T07:48:18Z`, November 25 at 11:48:18 PM PST. No export/restore or object download was performed.
+- **Parity gap:** the live function list does not include `request-series-onboarding`, `analytics-player-report-chat` or `send-report-pdf`, which exist on accessible `tpieg…`. Function source equivalence, live secret recovery and corresponding end-to-end flows remain unverified. Firecrawl appears connected in Lovable, but no scrape was invoked. The new built-in Emails Enable control is not evidence about legacy Resend delivery.
+
+Updated the recovery service map, machine-readable observations, installation entry points and incomplete manifest's blockers. The earlier 423-test results apply to the unchanged runtime code; they were not rerun solely for this documentation follow-up. Fresh checks passed: both JSON files parse; service identities agree; nine live functions accounted for; ten local document links resolve; changed-file secret-pattern scan and `git diff --check` pass. Public endpoint recheck returned site 200, Render health 200/ok with six active configs, and unauthenticated portal 401 with the expected CORS origin. Original main index hash and local/remote main SHA remain unchanged. No fresh complete recovery archive or OneDrive upload is claimed.
 
 ## Scope held
 
@@ -42,7 +55,7 @@ Render/Lovable dashboards require owner login. Current deployed commit, private 
 - Stage 1 archives are retained but predate this candidate. No new encrypted archive exists. The local OneDrive folder's newest observed date-named directory was `20261004`; remote cloud state is unverified.
 - Full service startup remains gated on Stage 4. Ordinary API/Vite commands can load existing environment defaults; this stage intentionally does not present them as a safe one-command restore.
 
-## Decisions and cost
+## Initial implementation decisions and cost
 
 1. Explicitly exclude the duplicate SQL bootstrap instead of replaying every file. Cost: actual fresh restore ordering still needs Stage 4 proof.
 2. Use available management CLI/read APIs, recording signed-out dashboards as unavailable. Cost: account-side hosting/provider settings are not fully certified.
@@ -55,4 +68,4 @@ Render/Lovable dashboards require owner login. Current deployed commit, private 
 
 ## Next gate
 
-Obtain owner access to the live Supabase/Lovable/Render configuration, reconcile the project mapping without changing it blindly, then separately approve Stage 4's fresh DB/object capture and isolated restore plan. Keep main unchanged until the later release gate.
+Core Lovable, Render and production Google account/configuration access is now established. Separately approve Stage 4's fresh live DB/Auth/object capture and isolated restore plan, including a capture route for the Lovable-managed backend and the separate CLI project's disposition. Provider operation tests, credential recovery, exact frontend deployment revision and personal OneDrive remote verification remain open. Keep main unchanged until the later release gate.

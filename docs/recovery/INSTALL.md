@@ -1,6 +1,6 @@
 # Installation and recovery runbook
 
-November 26, 2026. Stage 4 has captured the live databases/files and tested an isolated core restore; final review is in progress. See [the actual drill procedure](STAGE4_DRILL.md) and [receipts and limits](../verification/2026-11-26-stage-4-restore.md). Release, off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
+November 27, 2026 follow-up to November 26 captures. Stage 4 tested an isolated core restore and corrected the review finding about destination guards. Final Storage set comparison remains open because the signed-in browser connection expired. See [the actual drill procedure](STAGE4_DRILL.md) and [receipts and limits](../verification/2026-11-26-stage-4-restore.md). Release, off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
 
 ## 1. Select and verify the source
 
@@ -39,7 +39,7 @@ Inventory Google OAuth client ownership/redirects, Edge Function deployment/conf
 
 Capture the actual live main-app project plus analytics, preserving Auth UUIDs, access grants, schema, roles/policies and application data. Include Storage **object bytes**, metadata, policies and settings. [Supabase database backups omit Storage object bytes](https://supabase.com/docs/guides/platform/backups). Record capture start/end times, counts, hashes and any cross-service consistency gap. Request approval before any write pause, paid staging resource or credential change.
 
-Restore into a fresh local Supabase stack or explicitly approved isolated staging account. Plain PostgreSQL does not supply Auth, Storage or Edge Functions. Before any restore/migration, verify the actual destination identity and that no local tunnel routes to production. Avoid a raw `supabase db push`: migrations belong to two distinct databases, and the historical duplicate is explicitly excluded.
+Restore into a fresh local Supabase stack or explicitly approved isolated staging account. Plain PostgreSQL does not supply Auth, Storage or Edge Functions. Before any restore/migration, verify both capture manifests, independently recorded container/volume and cluster identities, empty application/Auth/Storage data, and the pre-provisioned marker. Do not create a marker merely because a server responds on the expected local port. Follow the corrected gate in STAGE4_DRILL.md. Avoid a raw `supabase db push`: migrations belong to two distinct databases, and the historical duplicate is explicitly excluded.
 
 `migration-manifests/ownership.json` is the ownership authority. `npm run recovery:migrations` audits paths, ownership and file hashes without connecting to a database. Analytics has one base schema plus its migration list; main-app has its own list. For an existing restored snapshot, compare migration tracking/checksums and actual schema before applying only needed changes. The legacy `db:apply:*`/`--baseline-existing` helpers are not a validated restore entry point and can load old defaults. Do not run them in a recovery drill without a separately tested explicit-target procedure.
 

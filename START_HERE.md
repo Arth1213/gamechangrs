@@ -1,6 +1,6 @@
 # GameChangrs recovery
 
-Status: **Stage 4 isolated restore tested, November 26, 2026 (Los Angeles); final review in progress. Not a released or off-device certified restore point.**
+Status: **Stage 4 isolated restore tested from November 26 captures; November 27 review correction tested. Final Storage completeness check remains open. Not a released or off-device certified restore point.**
 
 Canonical source: [Arth1213/gamechangrs](https://github.com/Arth1213/gamechangrs). This work is on `codex/consolidate-recovery-20261126`; production `main` has not been changed, pushed or deployed by this stage.
 
@@ -19,7 +19,7 @@ There is **no new complete encrypted recovery archive yet**. `recovery/manifest.
 
 Preserved original local work is under `/Users/artharun/Downloads/GAME-CHANGRS/backups/20261126/local-preservation-170149-PST`. It predates the consolidation commits and is not a substitute for fresh cloud data/object backups. Keep it private and intact.
 
-Fresh live captures, source bundles, isolated runtime and test receipts are under `/Users/artharun/Downloads/GAME-CHANGRS/backups/20261126/live-restore-191834-PST`. This is an **unencrypted owner-only local directory**, not the final ZIP. Never upload it unencrypted. Its `reinstall` checkout is independent of the original worktrees. Stage 4's tested application source is `8dd04c6c93495d4d5377e510c4fddc27085e1859`; later documentation/review commits must be captured in the final release manifest.
+Fresh live captures, source bundles, isolated runtime and test receipts are under `/Users/artharun/Downloads/GAME-CHANGRS/backups/20261126/live-restore-191834-PST`. This is an **unencrypted owner-only local directory**, not the final ZIP. Never upload it unencrypted. Its `reinstall` checkout is independent of the original worktrees. The historical application reinstall used `8dd04c6c93495d4d5377e510c4fddc27085e1859`; the corrected restore guard and full 440-test rerun used `8fa57a496728d28a6fe939028496b900e9716ba1`. Later documentation commits must be captured in the final release manifest.
 
 The approved eventual cloud destination is **personal** OneDrive, `Game-Changrs-Backup/<dated release>/`. Its local folder exists at `/Users/artharun/Library/CloudStorage/OneDrive-Personal/Game-Changrs-Backup`. No November 26 final archive or remote upload was verified in this stage. Do not use the connected business SharePoint/OneDrive account.
 

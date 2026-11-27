@@ -1,6 +1,6 @@
 # Stage 4 live capture and isolated restore
 
-Date: November 26, 2026, America/Los_Angeles. **Core isolated restore gates passed; final review in progress. Not an off-device or external-service recovery certification.** Main and production application state are unchanged. No push or deployment is authorized at this stage.
+Capture date: November 26, 2026, America/Los_Angeles. Review follow-up: November 27. **Core isolated restore passed; final Storage completeness check remains open. Not a completed Stage 4 certification, off-device or external-service recovery certification.** Main and production application state are unchanged. No push or deployment is authorized at this stage.
 
 Private capture directory:
 
@@ -45,15 +45,15 @@ Counts were verified **before** synthetic local test writes and candidate migrat
 
 ## Fresh-install test results
 
-Fresh standalone clone at application source `8dd04c6c93495d4d5377e510c4fddc27085e1859`. Both npm lockfiles and Python lock installed from scratch. The isolated build passed, with large-chunk warnings. TypeScript passed.
+Fresh standalone clone initially at application source `8dd04c6c93495d4d5377e510c4fddc27085e1859`, then fast-forwarded by a local bundle to reviewed guard correction `8fa57a496728d28a6fe939028496b900e9716ba1`. Both npm lockfiles and Python lock installed from scratch. The isolated application build passed, with large-chunk warnings. No frontend application files changed in the guard correction. The full suites and TypeScript were rerun successfully after that correction.
 
 | Suite | Passed | Failed | Skipped | Receipt |
 | --- | ---: | ---: | ---: | --- |
-| Root/UI/recovery | 143 | 0 | 0 | `root-fresh-certified.private.log` |
-| API | 55 | 0 | 0 | `api-fresh.private.log` |
-| Worker, including disposable local learning DB | 210 | 0 | 0 | `worker-fresh-retry.private.log` |
-| Python | 27 | 0 | 0 | `python-fresh.private.log` |
-| **Total** | **435** | **0** | **0** | Individual logs, not older failed-attempt summaries |
+| Root/UI/recovery | 148 | 0 | 0 | `root-review-final.private.log` |
+| API | 55 | 0 | 0 | `api-review-final.private.log` |
+| Worker, including disposable local learning DB | 210 | 0 | 0 | `worker-review-final.private.log` |
+| Python | 27 | 0 | 0 | `python-review-final.private.log` |
+| **Total** | **440** | **0** | **0** | `review-final-suite-results.private.json` and individual logs |
 
 **Lint did not pass:** 54 existing errors and 47 warnings. This was not silently waived as a green check. No unrelated lint rewrite was attempted.
 
@@ -65,6 +65,7 @@ The historical contact-message migration named a policy for the service role but
 
 ## Limited or untested coverage
 
+- **Final Storage completeness is unverified.** A fresh GET verified the known captured video, but that cannot detect a new object/bucket. The final signed-in listing could not be completed after the browser connection expired. Anonymous list endpoints returned 200 with empty arrays despite the known object, so they were rejected as insufficient evidence. Resume a signed-in full enumeration, compare bucket/key/version sets, and label it as a later comparison, not proof of an atomic original capture window.
 - Technique AI UI and restored analysis history loaded. With outbound requests blocked, its standard CDN model initialization failed as expected. A separate test served the exact six locked MediaPipe assets from the installed npm package and initialized without Pose/WebGL errors. No new AI analysis or production offline-mode change is claimed.
 - Google OAuth, external email/AI/Firecrawl, credential/key recovery, billing and personal OneDrive remote recovery were not exercised. Paid providers and real mail stayed disabled.
 - Nine deployed Lovable functions versus 12 candidate functions remains unresolved deployment parity. Local boot proves candidate functionality, not byte-equivalence to deployed source.
@@ -72,3 +73,9 @@ The historical contact-message migration named a policy for the service role but
 - Captures and local receipts are private but unencrypted. No final encrypted archive, independent key-recovery drill or remote OneDrive upload/download verification exists yet. Those are Stage 6 gates.
 
 Procedure: [STAGE4_DRILL.md](../recovery/STAGE4_DRILL.md). Main remains `2d265a3553932288bd634002218d38f0e9d92041`; candidate work stays separate. This stage did not push or initiate any production deployment. Keep all original worktrees, captures and failed attempts for traceability.
+
+## Independent review and correction
+
+The fresh reviewer independently verified all 50 review-manifest artifacts and historical restore receipts. No Critical finding; two Important findings. The destination gate is corrected: five regressions observed failing then passing, plus a new isolated empty PostgreSQL 17 fixture proved wrong-cluster and corrupt-second-manifest rejection, zero write statements, and unchanged database/role/table fingerprints. The import helper no longer grants itself identity by writing its own marker. Both captures are checked before import; a provisioning record binds container, volume, network, port and cluster system identifier. Original helper is preserved as `restore-databases.before-review.mjs`, not approved for reuse. `restore-guard-live.private.json` records the real fixture check.
+
+The other Important finding is the Storage listing above and remains open. Deferred Minor: the one-off receipt checker does not itself recursively verify the top-level handoff manifest or list two supplemental follow-up receipts there; capture hashes and the 50 listed artifacts were verified separately. No automatic complete-backup certification is claimed. Stage 4 Task 4 remains unfinished pending sufficient Storage coverage evidence.

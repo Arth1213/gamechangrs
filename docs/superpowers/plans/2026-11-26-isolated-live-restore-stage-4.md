@@ -70,6 +70,6 @@
 
 **Interfaces:** Consumes all real capture/restore/test receipts. Produces a bounded Stage 4 verdict and exact remaining gates for Stage 5 and Stage 6.
 
-- [ ] Run one fresh-context review of Stage 4 code, safety controls and evidence; address important findings with failing regressions followed by passing tests.
-- [ ] Recheck main SHA/index/status and remote main; do not fetch into or modify main. Confirm no production deploy was triggered.
-- [ ] Preserve the drill, capture, execution ledger and original backups. State passed, failed, blocked and skipped outcomes individually. Stage 4 is complete only when all critical restore gates pass.
+- [x] Run one fresh-context review of Stage 4 code, safety controls and evidence; address important findings with failing regressions followed by passing tests.
+- [x] Recheck main SHA/index/status and remote main; do not fetch into or modify main. Confirm no production deploy was triggered.
+- [x] Preserve the drill, capture, execution ledger and original backups. State passed, failed, blocked and skipped outcomes individually. Stage 4 is complete only when all critical restore gates pass. See the November 27 closure and bounded Storage ruling in the verification record and execution ledger.

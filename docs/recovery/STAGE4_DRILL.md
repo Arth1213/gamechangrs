@@ -50,6 +50,7 @@ Local auth proof used an admin-generated magic link without email delivery, veri
 ## Limits to retain in any handoff
 
 - No single globally atomic snapshot across databases, Storage and local files.
+- November 27 owner-signed-in Storage enumeration matched the November 26 application bucket/key sets. The known video's exact size, hash, ETag and second-resolution modification time also matched. The UI did not expose internal version UUIDs; public GETs were CDN HIT responses. This establishes later set/content coverage, not an atomic original capture or independent origin/version-UUID proof. Keep the private enumeration and comparison receipts.
 - Actual source data captured is the November 26 snapshot, not a perpetually updated backup.
 - Nine live Lovable functions versus 12 candidate functions remains a deployment-parity finding. Running all 12 candidate functions locally does not prove the live deployed source is identical.
 - Google OAuth, real mail, AI generation, Firecrawl, billing, MFA/credential ownership and personal OneDrive remote recovery were not exercised here. No secrets were rotated or migrated.

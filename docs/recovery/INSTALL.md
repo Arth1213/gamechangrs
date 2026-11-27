@@ -1,6 +1,6 @@
 # Installation and recovery runbook
 
-November 27, 2026 follow-up to November 26 captures. Stage 4 tested an isolated core restore and corrected the review finding about destination guards. Final Storage set comparison remains open because the signed-in browser connection expired. See [the actual drill procedure](STAGE4_DRILL.md) and [receipts and limits](../verification/2026-11-26-stage-4-restore.md). Release, off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
+November 27, 2026 follow-up to November 26 captures. Stage 4 completed an isolated core restore, corrected the destination-guard review finding, and closed the Storage coverage gate through a later signed-in enumeration and content comparison. See [the actual drill procedure](STAGE4_DRILL.md) and [receipts and limits](../verification/2026-11-26-stage-4-restore.md). Release, off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
 
 ## 1. Select and verify the source
 

@@ -51,8 +51,8 @@ November 27 11:55 AM continuation verdict: integration gate passed after owner k
 - [x] For any implementation fix, read relevant diagnosis/domain instructions, write a failing regression, implement minimally and rerun the complete affected suites. No unrelated feature/lint rewrite.
 - [x] Run root/API/worker/Python suites, type checks and isolated build with learning DB safeguards as in Stage 4; preserve logs. 455 tests, types and build passed; unchanged lint debt disclosed.
 - [x] Run one fresh-context release review before main changes; resolve Important/Critical findings with regressions and tests, and record deferred Minor findings. Reviewer follow-up cleared integration: no remaining Critical or Important findings; exact candidate publication checks remain required.
-- [ ] Recheck upstream, preserve rollback ref and handle any untracked-file collision by byte comparison and recoverable preservation. Merge the reviewed candidate normally into main; expect exact reviewed tree and preserved local work.
-- [ ] Push main without force only after tests/review and required service actions pass. Record remote SHA and automatic deployment ID.
+- [x] Recheck upstream, preserve rollback ref and handle any untracked-file collision by byte comparison and recoverable preservation. Merge the reviewed candidate normally into main; expect exact reviewed tree and preserved local work.
+- [x] Push main without force only after tests/review and required service actions pass. Record remote SHA and automatic deployment ID. Final runtime patch is `0d5b842`; all 463 tests, types/build and scoped dependency audit passed. Automatic Lovable commits were reviewed and preserved.
 
 ### Task 3: Publish and verify
 
@@ -60,7 +60,7 @@ November 27 11:55 AM continuation verdict: integration gate passed after owner k
 
 **Interfaces:** Consumes exact released SHA and deployment IDs; produces separately verified GitHub, Render and Lovable status and Stage 6 inputs.
 
-- [ ] Monitor Render's exact deployment to terminal success/failure; verify the deployed commit, health and denied/authorized representative report routes.
-- [ ] Publish the matching Lovable project using its existing production domain after confirming synced source. Do not alter domain/settings or add features. Verify the live frontend build/routes, sign-in and Grizzlies report/print controls.
-- [ ] Record any migration/function differences actually changed and any post-release data capture needed for Stage 6. Preserve all rollback material and originals.
-- [ ] Verify main/remote and worktree status, commit documentation without creating an untested code delta, and track any resulting deployments. Report each host outcome independently. Do not call unpublished or inaccessible services complete.
+- [x] Monitor Render's exact deployment to terminal success/failure; verify the deployed commit, health and denied/authorized representative report routes. `dep-dc4ub08jo6nc73c78irg` / `0d5b842` became live at 12:19:20 PM PST; build logged zero vulnerabilities and `PDF_RUNTIME_OK`. Authenticated server PDF download remains an explicit unverified check.
+- [x] Publish the matching Lovable project using its existing production domain after confirming synced source. Do not alter domain/settings or add features. Verify the live frontend build/routes, existing signed-in session and Grizzlies report/print controls. Native publication and changed assets confirmed; Dallas three-page print preview retained styling. Fresh OAuth and external paid/send actions were not tested.
+- [x] Record any migration/function differences actually changed and any post-release data capture needed for Stage 6. Preserve all rollback material and originals.
+- [x] Verify main/remote and worktree status, commit documentation without creating an untested code delta, and track any resulting deployments. Report each host outcome independently. Do not call unpublished or inaccessible services complete. Final source/backup hashes belong in the additive private closing receipt; Stage 6 is not certified here.

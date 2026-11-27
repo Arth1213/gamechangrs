@@ -1,3 +1,5 @@
+HISTORICAL PROMPT, superseded November 26, 2026. Start with ../../START_HERE.md and ../recovery/CODEX_RECOVERY_PROMPT.md. The original instructions below are retained for audit only; do not execute them or restore over an existing checkout.
+
 Restore Game-Changrs from the latest available OneDrive restore-point folder under:
 
 /Users/artharun/Library/CloudStorage/OneDrive-Personal/Game-Changrs-Backup

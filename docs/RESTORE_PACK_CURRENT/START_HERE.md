@@ -1,5 +1,7 @@
 # Game-Changrs Restore Pack Current
 
+> Historical pack, superseded November 26, 2026. Use [the repository recovery entry point](../../START_HERE.md). The instructions below are preserved evidence, not an approved current restore procedure. Do not copy production environments or use their automatic publish/backup steps.
+
 This folder is the handoff pack a new operator should open first.
 
 If someone new needs to restore Game-Changrs on a laptop, tell them to open `START_HERE.html` first, then use the files in this folder in this order.

@@ -1,8 +1,10 @@
-# Welcome to your Lovable project
+# GameChangrs
+
+For installation, restoration, service ownership or backup status, begin with **[START_HERE.md](START_HERE.md)**. The recovery candidate is not yet a certified restore point. The older Lovable starter instructions below are historical and must not be used to infer current project identity, deployment status or safe recovery startup.
 
 ## Project info
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+**Current project identity:** requires account verification. See [service inventory](docs/recovery/SERVICES.md).
 
 ## How can I edit this code?
 
@@ -10,9 +12,9 @@ There are several ways of editing your application.
 
 **Use Lovable**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+Confirm the owning Lovable project and connected branch before editing or publishing.
 
-Changes made via Lovable will be committed automatically to this repo.
+Git synchronization and publication must each be verified in that project's account settings.
 
 **Use your preferred IDE**
 
@@ -62,7 +64,7 @@ This project is built with:
 
 ## How can I deploy this project?
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Deployment is gated by the current approved release stage. See [recovery and release gates](docs/recovery/INSTALL.md); do not publish the consolidation candidate yet.
 
 ## Can I connect a custom domain to my Lovable project?
 

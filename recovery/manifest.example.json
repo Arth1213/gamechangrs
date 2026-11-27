@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "INCOMPLETE_TEMPLATE_NOT_A_RESTORE_POINT",
+  "timezone": "America/Los_Angeles",
+  "releaseTimestamp": null,
+  "source": { "repository": "https://github.com/Arth1213/gamechangrs", "commit": null, "tag": null, "gitBundlePath": null, "gitBundleSha256": null, "bundleVerificationReceipt": null, "sourceDispositionIndex": "docs/recovery/source-disposition-20261126.md" },
+  "migrationInventory": { "catalog": "migration-manifests/ownership.json", "inventoryPath": null, "inventorySha256": null },
+  "databases": [
+    { "owner": "main-app", "confirmedProjectRef": null, "captureStartedAt": null, "captureEndedAt": null, "schemaDataRolesAuthArtifact": null, "sha256": null, "rowCountAndIdentityManifest": null, "restoreReceipt": null },
+    { "owner": "analytics", "confirmedProjectRef": null, "captureStartedAt": null, "captureEndedAt": null, "schemaDataRolesArtifact": null, "sha256": null, "rowCountAndIdentityManifest": null, "restoreReceipt": null }
+  ],
+  "storage": { "objectBytesArtifact": null, "objectManifest": null, "settingsAndPoliciesArtifact": null, "sha256": null, "restoreHashReceipt": null },
+  "privateEvidence": { "artifact": null, "sha256": null, "coverageReceipt": null },
+  "privateServiceConfiguration": { "encryptedArtifact": null, "secretRecoveryIndex": null, "ownerAccessRecoveryReceipt": null },
+  "captureConsistency": { "assessment": null, "knownGaps": null },
+  "restore": { "isolatedTargetIdentityReceipt": null, "runtimes": null, "testReceipt": null, "featureAndAuthorizationReceipt": null, "criticalSkippedChecks": null },
+  "deployment": { "approved": false, "frontendRevisionReceipt": null, "apiRevisionReceipt": null, "functionRevisionReceipt": null, "rollbackReference": null },
+  "archive": { "filename": null, "encrypted": false, "encryptionMethod": null, "sha256": null, "bytes": null, "independentKeyRecoveryReceipt": null },
+  "oneDrive": { "accountType": "personal", "accountIdentityReceipt": null, "folder": "Game-Changrs-Backup", "localPath": null, "localHashReceipt": null, "remoteItemReceipt": null, "remoteVerificationReceipt": null },
+  "blockers": ["Live main-app Supabase ownership mismatch unresolved", "Fresh DB/Storage capture and full isolated restore not performed", "Private hosting/provider settings not fully verified", "No final encrypted archive or independent key recovery", "No verified remote OneDrive upload"]
+}

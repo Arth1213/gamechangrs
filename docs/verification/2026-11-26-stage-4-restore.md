@@ -1,6 +1,6 @@
 # Stage 4 live capture and isolated restore
 
-Date: November 26, 2026, America/Los_Angeles. **In progress; not a full-recovery certification.** Main and production application state are unchanged. No push or deployment is authorized at this stage.
+Date: November 26, 2026, America/Los_Angeles. **Core isolated restore gates passed; final review in progress. Not an off-device or external-service recovery certification.** Main and production application state are unchanged. No push or deployment is authorized at this stage.
 
 Private capture directory:
 
@@ -18,14 +18,57 @@ This directory contains private database/Auth data and uploaded files. Do not co
 
 Database, Storage and filesystem captures are not globally atomic. Timestamps and hashes must remain attached; no live write pause was requested or performed. The separate non-live `tpiegapsjeetvwsybjiu` backend is not substituted for production, and no fresh complete export of that separate backend is claimed.
 
-## Isolation currently established
+## Isolation established
 
 - Dedicated local Colima VM, PostgreSQL 17.6 Supabase services, new local volumes, no production volume mount. Only the private drill directory is mounted into the VM.
 - Database `127.0.0.1:55422`, Auth/REST/Storage gateway `127.0.0.1:55421`, captured mail `127.0.0.1:55424`. Real port bindings checked.
 - Docker's internal network did not publish ports with this runtime. Replaced it with a dedicated `172.28.112.0/24` bridge and VM-only DOCKER-USER egress rejection. An actual outbound connection was rejected. Host firewall and production networking were not changed.
-- Edge runtime needs dependency downloads before it can boot. Bootstrap downloads occurred with an empty local database and no production credentials; outbound filtering was restored before loading private data.
+- Edge runtime needs dependency downloads before it can boot. Initial bootstrap occurred before private import. Later dependency compilation used a separate empty container mounting public source only, without database access or production credentials. Restored services retained outbound rejection. Twelve candidate functions subsequently booted from saved ESZIP bundles without external requests.
 - New recovery helpers discard inherited credentials/Node preload options and reject hosted endpoints and linked worktrees. A Node preload adds non-loopback network rejection and loopback listeners as defense in depth, not as a hostile-code sandbox.
 
-## Checkpoint, not completion
+## Actual restore proof
 
-Thirty-five recovery-tool tests passed. The main application's 13 public tables plus Auth users and identities have been restored with matching counts. Analytics restore, Storage restoration, migration reconciliation, fresh-checkout application tests, print and final review remain in progress. Do not interpret this checkpoint or a successful dump decode as a complete reinstall.
+| Gate | Result and private receipt |
+| --- | --- |
+| Main public data and Auth identities | All 15 counts match the capture: 13 public tables, users and identities. `main-app/restored-counts.private.json` |
+| Analytics data | All 116 counts match the same-snapshot capture. `analytics-compatible-tools/restored-counts-final.private.json` |
+| Integrity | 51 analytics sequences cover restored maxima; 190 analytics and 40 main foreign keys, none unvalidated; zero Auth identity orphans. Both `*-integrity.private.json` receipts |
+| Storage | Both application buckets recreated; single video uploaded through local Storage and read-back hash matches. Original UUID/owner retained, local physical version regenerated. `main-app/storage-restore-receipt.private.json` |
+| Migrations | Four analytics and six main files reconciled against actual schema and applied locally only. Provider history has 32 rows; timestamp differences prohibit a blind push. `local-migrations.json`, `main-local-migrations.json` |
+| Auth and permissions | Restored authorized UUID signs in through local GoTrue and accesses reports; anonymous portal 401, synthetic signed-in user without grant 403. Private contact messages denied to anonymous/authenticated roles. `api-smoke-results.json`, `feature-smoke-results.json` |
+| Functions | All 12 candidate functions answer OPTIONS 204; real JWT validation, malformed-body validation and a local contact-message insert exercised. External side effects remain disabled. `edge-boot-results-eszip.json` |
+| Local application writes | Synthetic player, coaching booking and marketplace listing created locally; owner update and public read succeeded. No production records written. `feature-smoke-results.json` |
+| Analytics features | Viewer series, portal, two completed reports, three playoff game plans, and representative playoff/division assessment and intelligence routes succeeded. Division harness initially sent an undefined ID; corrected paths all returned 200. `division-report-smoke-final.json` supersedes those six harness failures |
+| UI and print | Eleven actual routes rendered on fresh install; three plans each show seven cards and print control; mobile has no horizontal overflow. All three two-page PDFs rendered and visually inspected: backgrounds, borders, logos and cards retained; expanded evidence appendix excluded. `ui/results.private.json` and three PDFs |
+
+Counts were verified **before** synthetic local test writes and candidate migrations. Later local additions are not mismatches in the captured source. Historical Auth session/OTP material was not activated.
+
+## Fresh-install test results
+
+Fresh standalone clone at application source `8dd04c6c93495d4d5377e510c4fddc27085e1859`. Both npm lockfiles and Python lock installed from scratch. The isolated build passed, with large-chunk warnings. TypeScript passed.
+
+| Suite | Passed | Failed | Skipped | Receipt |
+| --- | ---: | ---: | ---: | --- |
+| Root/UI/recovery | 143 | 0 | 0 | `root-fresh-certified.private.log` |
+| API | 55 | 0 | 0 | `api-fresh.private.log` |
+| Worker, including disposable local learning DB | 210 | 0 | 0 | `worker-fresh-retry.private.log` |
+| Python | 27 | 0 | 0 | `python-fresh.private.log` |
+| **Total** | **435** | **0** | **0** | Individual logs, not older failed-attempt summaries |
+
+**Lint did not pass:** 54 existing errors and 47 warnings. This was not silently waived as a green check. No unrelated lint rewrite was attempted.
+
+Failed attempts are retained: missing CA, incompatible zstd client, internal-network forwarding, missing local service roles/schema, Tailwind cwd, dependency bootstrap, tests racing build, wrong worker cwd, Chromium sandbox permission, proxy-port collision and malformed division test IDs. Successful retry receipts are named explicitly; older `fresh-suite-results*.json` summaries are not the final verdict.
+
+## Security correction discovered by the drill
+
+The historical contact-message migration named a policy for the service role but applied it to PUBLIC. A regression reproduced anonymous access when SELECT was granted. Additive candidate migration `20261127044000_restrict_contact_submissions.sql` removes public/client privileges and scopes management to `service_role`. A real disposable-database test then proved anonymous/authenticated denial and service-role access. Creation and correction were applied in one local transaction. **Nothing was applied to production.** Stage 5 must review this migration before release.
+
+## Limited or untested coverage
+
+- Technique AI UI and restored analysis history loaded. With outbound requests blocked, its standard CDN model initialization failed as expected. A separate test served the exact six locked MediaPipe assets from the installed npm package and initialized without Pose/WebGL errors. No new AI analysis or production offline-mode change is claimed.
+- Google OAuth, external email/AI/Firecrawl, credential/key recovery, billing and personal OneDrive remote recovery were not exercised. Paid providers and real mail stayed disabled.
+- Nine deployed Lovable functions versus 12 candidate functions remains unresolved deployment parity. Local boot proves candidate functionality, not byte-equivalence to deployed source.
+- Exact frontend deployed revision, GitHub administrative protections, alternate `tpieg…` project disposition and external-secret ownership remain Stage 3/5 decisions.
+- Captures and local receipts are private but unencrypted. No final encrypted archive, independent key-recovery drill or remote OneDrive upload/download verification exists yet. Those are Stage 6 gates.
+
+Procedure: [STAGE4_DRILL.md](../recovery/STAGE4_DRILL.md). Main remains `2d265a3553932288bd634002218d38f0e9d92041`; candidate work stays separate. This stage did not push or initiate any production deployment. Keep all original worktrees, captures and failed attempts for traceability.

@@ -1,6 +1,6 @@
 # Installation and recovery runbook
 
-November 26, 2026. This prepares recovery; Stage 4 must still capture data and prove an isolated full restore. Git, a successful build and an API health response do not prove recoverability.
+November 26, 2026. Stage 4 has captured the live databases/files and tested an isolated core restore; final review is in progress. See [the actual drill procedure](STAGE4_DRILL.md) and [receipts and limits](../verification/2026-11-26-stage-4-restore.md). Release, off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
 
 ## 1. Select and verify the source
 
@@ -12,7 +12,7 @@ The Stage 1 preservation directory is recorded in [START_HERE](../../START_HERE.
 
 ## 2. Install pinned dependencies in the fresh checkout
 
-Validated candidate runtimes: Node 25.8.0, npm 11.11.0, Python 3.12.14. These record what was tested, not a guarantee for another runtime. Supabase CLI 2.84.2 is installed on this Mac. Local Docker/Supabase stack and portable backup encryption tooling have not been provisioned or tested.
+Validated candidate runtimes: Node 25.8.0, npm 11.11.0, Python 3.12.14. These record what was tested, not a guarantee for another runtime. Supabase CLI 2.84.2 and the dedicated Colima/Docker/Supabase restore stack were exercised in Stage 4. Portable backup encryption and independent key recovery are not yet tested.
 
 From the fresh repository root:
 
@@ -25,7 +25,7 @@ npm run recovery:migrations
 npx tsc --noEmit -p tsconfig.app.json
 ```
 
-Do not build or serve the recovery frontend at this step. The tracked `.env` targets production; an ordinary `npm run build` embeds that configuration into its output even though building itself does not contact the backend. Build only after the Stage 4 executor establishes the isolated environment-loading procedure and verifies the resulting bundle's active Auth/API settings. Stage 3's build result proves compilation only; its `dist` output is not an isolated recovery artifact.
+Do not build or serve the recovery frontend at this step. The tracked `.env` targets production; an ordinary `npm run build` embeds that configuration into its output even though building itself does not contact the backend. Use the isolated environment-loading procedure in STAGE4_DRILL.md and verify active Auth/API origins. Stage 3's `dist` is not an isolated recovery artifact. Stage 4's separate build exercised local Auth and proxy requests in the browser.
 
 Install the locked worker Playwright browser in that new environment when the restore drill is authorized. Demonstrate an offline Chromium launch before claiming ingestion/PDF prerequisites work. Do not run ingestion, queue processors, learning, publication, or mail commands as installation tests. Existing lint debt is separately recorded; do not describe this candidate as lint-clean.
 
@@ -35,7 +35,7 @@ Read [SERVICES.md](SERVICES.md). The signed-in audit identifies Lovable-managed 
 
 Inventory Google OAuth client ownership/redirects, Edge Function deployment/config, Storage, Render environment names/settings, Lovable connected branch/published build and email/AI providers. Credential names or function status are not proof that the credential works. Recover values only through owner-authorized secret storage or regeneration. Never paste them into Git, logs, reports or a chat transcript.
 
-## 4. Capture and restore in isolation (Stage 4, not yet performed)
+## 4. Capture and restore in isolation
 
 Capture the actual live main-app project plus analytics, preserving Auth UUIDs, access grants, schema, roles/policies and application data. Include Storage **object bytes**, metadata, policies and settings. [Supabase database backups omit Storage object bytes](https://supabase.com/docs/guides/platform/backups). Record capture start/end times, counts, hashes and any cross-service consistency gap. Request approval before any write pause, paid staging resource or credential change.
 
@@ -55,9 +55,9 @@ This command only checks explicit file syntax, migration coverage and structural
 
 The agreed local interface is frontend `127.0.0.1:8080` → `/cricket-api` → API `127.0.0.1:4010`. The frontend/API must share one isolated Auth origin; analytics must use a separate isolated database. A real HTTP proxy test verifies the port/path forwarding contract.
 
-**Startup remains a Stage 4 gate.** Existing API startup loads `.env` from the current/parent directory and listens on all interfaces; ordinary Vite startup loads repository environment files. Do not run plain `npm run dev` or `api:start` as a recovery procedure with backed-up production environments present. The restore executor must establish a clean process environment, an isolated env-file loading directory, loopback-only serving and confirm actual destination identities before startup. That launcher and end-to-end proof are not supplied by this structural preflight.
+**Structural preflight is not the startup gate.** Existing API startup loads `.env` from the current/parent directory and listens on all interfaces; ordinary Vite startup loads repository environment files. Do not run plain `npm run dev` or `api:start` with backed-up production environments present. Stage 4's private launcher and recorded procedure establish a clean environment, empty env-file cwd, explicit Tailwind paths, local guards and actual database identity checks. Review and adapt that procedure for a new machine; a green structural preflight is insufficient.
 
-Edge Function examples are inventory only. Keep functions/schedulers/webhooks and external provider calls disabled until the isolated provider settings and test plan are approved.
+Stage 4 booted all 12 candidate Edge Functions locally from saved ESZIP bundles and exercised local authorization/validation and a contact write. Keep schedulers/webhooks and external provider calls disabled. This does not establish deployed-source parity or working external credentials.
 
 ## 6. Prove the restored application
 

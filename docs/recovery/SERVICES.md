@@ -1,6 +1,8 @@
 # Service verification and recovery access
 
-Read-only audit: November 26, 2026, Los Angeles. Exact observations are in [services-20261126.json](services-20261126.json). No production settings, databases, credentials or DNS were changed. No paid AI, scrape, test email or upload was performed.
+Stage 3 read-only audit: November 26, 2026, Los Angeles. Exact observations are in [services-20261126.json](services-20261126.json). No production settings, databases, credentials or DNS were changed by that audit. No paid AI, scrape, test email or upload was performed.
+
+**Stage 4 follow-up:** The actual live main-app and analytics databases plus application Storage bytes were subsequently captured and restored locally. See [Stage 4 results](../verification/2026-11-26-stage-4-restore.md). The historical table below records Stage 3 observations, not the latest capture status. External operation/secret recovery and live-vs-candidate function parity remain open. Lovable's native export created its own private backup artifact and owner notification; no application records or configuration were changed.
 
 ## Confirmed live service map
 
@@ -12,7 +14,7 @@ Read-only audit: November 26, 2026, Los Angeles. Exact observations are in [serv
 
 The signed-in follow-up established that `snlut…` is managed through **Game Changer Hub in Lovable**, owned by Arth Arun. Its Google Auth settings name that exact callback. The separate Supabase dashboard account explicitly says it does not have access to `snlut…`; that does not mean the live backend is inaccessible through Lovable. The site's Auth URL and Render's Auth URL agree, while Render's PostgreSQL connection targets analytics `azgeb…`. This separation is expected by the application's configuration.
 
-`tpieg…` remains a separate accessible app project and the CLI deployment target. Its intended future role and parity with the live backend are unresolved. **Do not substitute projects or deploy functions blindly using the current CLI target.** A cutover could affect users, uploads and grants. Portable capture and isolated restoration of the actual live backend are not yet proven.
+`tpieg…` remains a separate accessible app project and the CLI deployment target. Its intended future role and parity with the live backend are unresolved. **Do not substitute projects or deploy functions blindly using the current CLI target.** A cutover could affect users, uploads and grants. Stage 4 tested restoration of the actual live backend, not a cutover to this alternate project.
 
 ## What passed and what did not
 
@@ -37,7 +39,7 @@ The live Lovable function list has nine active functions. `request-series-onboar
 
 No learning tables appeared in the exposed analytics REST schema inspected. This is not proof of absence from every database schema; do not run migrations based solely on that observation.
 
-## Owner access needed next
+## Owner access identified in Stage 3
 
 1. Plan portable capture of Lovable-managed `snlut…` and analytics `azgeb…`, including Auth identities and Storage object bytes. The Lovable database settings offer Export data; export/restore was not executed in Stage 3. Resolve what to retain from `tpieg…` without changing the live bindings.
 2. Establish private credential recovery and verify GitHub administration/branch protection and the exact published frontend revision. Render's deployed commit is confirmed; Lovable's latest GitHub history item is not proof of the live frontend commit.

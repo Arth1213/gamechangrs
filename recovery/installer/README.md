@@ -76,9 +76,12 @@ The installer ZIP is a separate local deliverable unless an upload receipt expli
 
 Everything decrypted is sensitive. Keep the recovery folder local and private. Do not upload it unencrypted, serve it with a web server or commit it. Never use the old archived scripts unchanged: they contain paths and identifiers specific to the original Mac.
 
+The public recovery command accepts only a direct child of your real local Downloads folder, on the same filesystem as your Mac account. Desktop/Documents, symlinked folders, nested project folders and mounted destinations are refused. Confirm that **you have not configured Downloads to sync or back up unencrypted elsewhere**. This check cannot detect every third-party sync tool or protect against a compromised Mac/process running as you.
+
 ## If interrupted
 
 - For archive recovery, reopen the launcher, choose **3**, enter the same paths and type `RESUME`. Completed payloads are rechecked; an incomplete attempt is preserved and a new one is made. Additional space may be needed.
+- A resume calculates space for remaining work, not another full 40 GiB. It also rechecks the actual tracked source contents, not just the recorded commit number.
 - Do not resume a copied/renamed workspace. Its recorded identity will not match.
 - A failed/interrupted **dependency installation** stops for log review rather than blindly modifying a partial checkout. Use a fresh recovery destination or ask the operator to inspect it. This version does not resume package installation mid-step.
 - Choose **5** to see recorded progress. It never claims the application is restored just because files or dependencies are present.
@@ -95,4 +98,4 @@ cd "$HOME/Downloads/GameChangrs-Guided-Installer-20261127"
 python3 -m unittest discover -s tests -v
 ```
 
-Automated tests are not a substitute for a complete restore drill with the actual data on a sufficiently sized isolated machine. Check the accompanying verification record for what was actually tested.
+Automated tests are not a substitute for a complete restore drill with the actual data on a sufficiently sized isolated machine. See [VERIFICATION.md](VERIFICATION.md) for actual checks, remaining gates and minor follow-ups.

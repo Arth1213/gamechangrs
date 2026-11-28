@@ -9,7 +9,7 @@ if ! command -v python3 >/dev/null 2>&1; then
   printf 'Python is missing. Open PRE-SETUP.md in this folder, install Python, and reopen this launcher.\n'
   read -r -p 'Press Enter to close. ' _; exit 1
 fi
-if ! python3 -c 'import sys; raise SystemExit(sys.version_info < (3,12))'; then
+if ! python3 -I -c 'import sys; raise SystemExit(sys.version_info < (3,12))'; then
   printf 'Python 3.12 or newer is required for this launcher. See PRE-SETUP.md.\n'; exit 1
 fi
 
@@ -24,7 +24,7 @@ while true; do
     2)
       read -r -p "Folder containing all three archives [${HOME}/Downloads]: " INPUT_DIR
       INPUT_DIR="${INPUT_DIR:-${HOME}/Downloads}"
-      python3 "$INSTALLER_DIR/restore.py" check --inputs "$INPUT_DIR" || printf 'Archive check did not pass. Do not restore.\n'
+      python3 -I "$INSTALLER_DIR/restore.py" check --inputs "$INPUT_DIR" || printf 'Archive check did not pass. Do not restore.\n'
       ;;
     3)
       read -r -p "Archive folder [${HOME}/Downloads]: " INPUT_DIR
@@ -42,9 +42,9 @@ while true; do
         if [[ "$REPLY" != 'RECOVER' ]]; then printf 'No changes made.\n'; continue; fi
       fi
       if [[ ${#RESUME_ARGS[@]} -eq 0 ]]; then
-        python3 "$INSTALLER_DIR/restore.py" recover --inputs "$INPUT_DIR" --destination "$RESTORE_DIR" --key-file "$KEY_PATH" || printf 'Recovery stopped. Read STOP above; nothing existing was deleted.\n'
+        python3 -I "$INSTALLER_DIR/restore.py" recover --inputs "$INPUT_DIR" --destination "$RESTORE_DIR" --key-file "$KEY_PATH" || printf 'Recovery stopped. Read STOP above; nothing existing was deleted.\n'
       else
-        python3 "$INSTALLER_DIR/restore.py" recover --inputs "$INPUT_DIR" --destination "$RESTORE_DIR" --key-file "$KEY_PATH" --resume || printf 'Recovery stopped. Read STOP above; nothing existing was deleted.\n'
+        python3 -I "$INSTALLER_DIR/restore.py" recover --inputs "$INPUT_DIR" --destination "$RESTORE_DIR" --key-file "$KEY_PATH" --resume || printf 'Recovery stopped. Read STOP above; nothing existing was deleted.\n'
       fi
       ;;
     4)
@@ -54,15 +54,15 @@ while true; do
       read -r -p 'Allow public package downloads into this fresh checkout? Type INSTALL: ' REPLY
       if [[ "$REPLY" == 'INSTALL' ]]; then
         if [[ -n "$PYTHON_PATH" ]]; then
-          python3 "$INSTALLER_DIR/restore.py" install --destination "$RESTORE_DIR" --allow-downloads --python "$PYTHON_PATH" || printf 'Preparation stopped. Preserve the log and follow its STOP message.\n'
+          python3 -I "$INSTALLER_DIR/restore.py" install --destination "$RESTORE_DIR" --allow-downloads --python "$PYTHON_PATH" || printf 'Preparation stopped. Preserve the log and follow its STOP message.\n'
         else
-          python3 "$INSTALLER_DIR/restore.py" install --destination "$RESTORE_DIR" --allow-downloads || printf 'Preparation stopped. Preserve the log and follow its STOP message.\n'
+          python3 -I "$INSTALLER_DIR/restore.py" install --destination "$RESTORE_DIR" --allow-downloads || printf 'Preparation stopped. Preserve the log and follow its STOP message.\n'
         fi
       fi
       ;;
     5)
       read -r -p 'Full path of your recovered folder: ' RESTORE_DIR
-      python3 "$INSTALLER_DIR/restore.py" status --destination "$RESTORE_DIR" || true
+      python3 -I "$INSTALLER_DIR/restore.py" status --destination "$RESTORE_DIR" || true
       ;;
     6) open "$INSTALLER_DIR/LOCAL-RESTORE.md" ;;
     0) exit 0 ;;

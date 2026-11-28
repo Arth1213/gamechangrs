@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Private, non-destructive recovery preparation. Never deploys or connects to a DB."""
 import argparse
+import configparser
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import fcntl
@@ -8,6 +9,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import pwd
 import re
 import shlex
 import shutil
@@ -22,6 +24,9 @@ HERE = Path(__file__).resolve().parent
 MANIFEST = 'CONTENTS-SHA256.private.json'
 STATE = 'restore-state.private.json'
 MAX_MANIFEST = 16 * 1024 * 1024
+# Historical root gitlink is recorded in the fixed source revision but not an app dependency.
+# Never initialize or fetch it. Its original related work remains in the backup payload.
+INERT_GITLINKS = {'gamechangrs': '2b3cfd957e3c2410c9fc44d4db383bf24d531afd'}
 
 
 class RecoveryError(Exception):
@@ -56,6 +61,17 @@ def private_directory(path):
     if not p.is_dir() or p.stat().st_uid != os.getuid() or p.stat().st_mode & 0o077:
         raise RecoveryError('Recovery directory must be owned by you and private (mode 700).')
     return p
+
+
+def validate_destination(destination, account_home=None):
+    home = absolute_path(account_home or pwd.getpwuid(os.getuid()).pw_dir)
+    downloads = absolute_path(home / 'Downloads')
+    target = absolute_path(destination)
+    if not downloads.is_dir() or downloads.stat().st_uid != os.getuid():
+        raise RecoveryError('Your real local Downloads folder must exist and be owned by you.')
+    if downloads.stat().st_dev != home.stat().st_dev or target.parent != downloads:
+        raise RecoveryError('Use a new direct child of your local Downloads folder, not Desktop, Documents, a cloud folder or a mounted volume.')
+    return target
 
 
 def write_new(path, data):
@@ -183,7 +199,8 @@ def inspect_tar(tf, item):
         members[name] = member; folded.add(fold)
     m = members.get(MANIFEST)
     if not m or not m.isfile() or m.size > MAX_MANIFEST: raise RecoveryError('Missing inner manifest.')
-    entries = parse_manifest(tf.extractfile(m).read(), item)
+    manifest_data = tf.extractfile(m).read()
+    entries = parse_manifest(manifest_data, item)
     if set(members) - {'.', MANIFEST} != set(entries) - {'.'}:
         raise RecoveryError('Archive membership differs from the verified manifest.')
     for name, entry in entries.items():
@@ -191,28 +208,28 @@ def inspect_tar(tf, item):
         member = members[name]
         if member.isdir() != (entry['type'] == 'directory') or (member.isfile() and member.size != entry['size']):
             raise RecoveryError('Archive type or size differs from manifest.')
-    return entries, members
+    return entries, members, manifest_data
 
 
 def extract_verified(tar_path, destination, item):
     destination = absolute_path(destination)
     if destination.exists(): raise RecoveryError('Extraction refuses an existing destination.')
     with tarfile.open(regular_file(tar_path), 'r:*') as tf:
-        entries, members = inspect_tar(tf, item)
+        entries, members, manifest_data = inspect_tar(tf, item)
         destination.mkdir(mode=0o700)
         for name, entry in sorted(entries.items(), key=lambda kv: (kv[0].count('/'), kv[0])):
             if name == '.': continue
-            target = destination / name
-            if entry['type'] == 'directory': target.mkdir(mode=0o700)
-            else:
-                h = hashlib.sha256()
-                with tf.extractfile(members[name]) as src, open(target, 'xb') as out:
-                    os.chmod(target, 0o600 | (entry.get('mode', 0) & 0o111))
-                    for block in iter(lambda: src.read(1024 * 1024), b''):
-                        out.write(block); h.update(block)
-                if h.hexdigest() != entry['sha256']: raise RecoveryError('Recovered file checksum mismatch.')
-        with tf.extractfile(members[MANIFEST]) as src:
-            write_new(destination / MANIFEST, src.read().decode('utf-8'))
+            if entry['type'] == 'directory': (destination / name).mkdir(mode=0o700)
+        # gzip seeks backwards by reinflating. File reads must stay in archive order.
+        for name, member in sorted(members.items(), key=lambda kv: kv[1].offset_data):
+            if name == MANIFEST or not member.isfile(): continue
+            entry = entries[name]; target = destination / name; h = hashlib.sha256()
+            with tf.extractfile(member) as src, open(target, 'xb') as out:
+                os.chmod(target, 0o600 | (entry.get('mode', 0) & 0o111))
+                for block in iter(lambda: src.read(1024 * 1024), b''):
+                    out.write(block); h.update(block)
+            if h.hexdigest() != entry['sha256']: raise RecoveryError('Recovered file checksum mismatch.')
+        write_new(destination / MANIFEST, manifest_data.decode('utf-8'))
     verify_payload(destination, item)
 
 
@@ -302,15 +319,27 @@ def check_inputs(directory, doc):
         print('PASS: ' + item['id'] + ' encrypted checksum', flush=True)
 
 
+def remaining_space(root, doc, state):
+    missing = [item for item in doc['archives'] if not (root / 'archives' / item['id']).exists()]
+    if not missing and state.get('checkout'):
+        return 16 * 2**20  # receipts/state only; verification itself is read-only
+    payload = sum(item['bytes'] + item['expanded_bytes'] + MAX_MANIFEST for item in missing)
+    return payload + 2 * 2**30 + (2**30 if not state.get('checkout') else 0)
+
+
 def recover(inputs, destination, key, resume=False):
     doc, catalog_hash = catalog()
     inputs = absolute_path(inputs); destination = absolute_path(destination); key = regular_file(key)
     if destination in key.parents or destination in inputs.parents or destination == inputs:
         raise RecoveryError('Keep input archives and key outside the recovery destination.')
-    # Refuse insufficient space before creating a new workspace or decrypting any data.
-    require_space(destination if destination.exists() else destination.parent, doc['minimum_free_bytes'])
-    state = read_state(destination, catalog_hash) if resume else new_workspace(destination, catalog_hash)
+    # Initial gate precedes creation; resumptions size only the remaining writes.
+    if resume: private_directory(destination)
+    else:
+        require_space(destination.parent, doc['minimum_free_bytes'])
+        new_workspace(destination, catalog_hash)
     with workspace_lock(destination):
+        state = read_state(destination, catalog_hash)
+        if resume: require_space(destination, remaining_space(destination, doc, state))
         check_inputs(inputs, doc)
         for item in doc['archives']:
             target = destination / 'archives' / item['id']
@@ -338,6 +367,7 @@ def recover(inputs, destination, key, resume=False):
             if (destination / 'application').exists(): raise RecoveryError('Unrecorded application directory exists; stop for review.')
             fresh.rename(destination / 'application')
             state['checkout'] = doc['source_commit']; save_state(destination, state)
+        validate_checkout(destination / 'application', doc['source_commit'], state.get('quarantined_environments', []))
         print('Verified files and source recovered. Database, application and external services are NOT restored.', flush=True)
         print('Next steps: ' + str(write_handoff(destination, doc)))
 
@@ -388,23 +418,74 @@ def quarantine_environments(app, store):
     return paths
 
 
-def validate_checkout(app, commit, quarantined=()):
-    private_directory(app)
-    if not (app / '.git').is_dir() or (app / '.git').is_symlink():
+def validate_git_metadata(app, commit):
+    metadata = app / '.git'
+    if not metadata.is_dir() or metadata.is_symlink():
         raise RecoveryError('Application must be a standalone checkout.')
+    for folder, dirs, files in os.walk(metadata, followlinks=False):
+        if any((Path(folder) / n).is_symlink() for n in dirs + files):
+            raise RecoveryError('Git metadata must not contain links.')
+    if regular_file(metadata / 'HEAD').read_text().strip() != commit:
+        raise RecoveryError('Recovery checkout is no longer at the recorded detached revision.')
+    config = configparser.RawConfigParser(strict=True)
+    config.read_string(regular_file(metadata / 'config').read_text())
+    permitted = {'repositoryformatversion': {'0'}, 'filemode': {'true', 'false'}, 'bare': {'false'},
+                 'logallrefupdates': {'true'}, 'ignorecase': {'true', 'false'},
+                 'precomposeunicode': {'true', 'false'}, 'hookspath': {'/dev/null'}}
+    if config.defaults() or any(s.lower() != 'core' for s in config.sections()):
+        raise RecoveryError('Unexpected Git configuration; refusing to invoke Git.')
+    for key, value in config.items('core'):
+        if key.lower() not in permitted or value.lower() not in permitted[key.lower()]:
+            raise RecoveryError('Unexpected Git setting; refusing to invoke Git.')
+    for rel in ['objects/info/alternates', 'info/attributes', 'config.worktree', 'refs/replace', 'shallow', 'grafts', 'info/grafts']:
+        if (metadata / rel).exists(): raise RecoveryError('Unexpected Git object/configuration indirection.')
+    packed = metadata / 'packed-refs'
+    if packed.exists() and 'refs/replace/' in regular_file(packed).read_text():
+        raise RecoveryError('Git replacement references are not allowed.')
+
+
+def validate_checkout(app, commit, quarantined=(), pristine=False):
+    private_directory(app)
+    validate_git_metadata(app, commit)
     env = clean_env()
-    git = ['git', '-c', 'core.hooksPath=/dev/null']
-    actual = subprocess.check_output(git + ['rev-parse', 'HEAD'], cwd=app, env=env, text=True).strip()
-    if actual != commit: raise RecoveryError('Application source revision changed.')
-    changed = subprocess.check_output(git + ['status', '--porcelain', '--untracked-files=all'], cwd=app, env=env, text=True)
-    allowed = {' D ' + p for p in quarantined}
-    if any(line not in allowed for line in changed.splitlines()):
-        raise RecoveryError('Application checkout has local changes. Preserve it and use a new restore destination.')
+    git = ['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.attributesfile=/dev/null']
+    result = subprocess.run(git + ['fsck', '--full', '--no-reflogs'], cwd=app, env=env, capture_output=True)
+    if result.returncode: raise RecoveryError('Git object integrity verification failed.')
+    tree = subprocess.check_output(git + ['ls-tree', '-r', '-z', commit], cwd=app, env=env)
+    tracked = set()
+    for record in tree.split(b'\0'):
+        if not record: continue
+        meta, encoded_name = record.split(b'\t', 1)
+        mode, kind, oid = meta.decode().split(); name = encoded_name.decode()
+        if mode == '160000' and kind == 'commit' and INERT_GITLINKS.get(name) == oid:
+            nested = app / name
+            if nested.is_symlink() or nested.exists() and (not nested.is_dir() or any(nested.iterdir())):
+                raise RecoveryError('Historical gitlink contains local work; it must remain inert.')
+            continue
+        if mode not in ['100644', '100755'] or kind != 'blob':
+            raise RecoveryError('Tracked symlinks/submodules require review.')
+        name = child_path(name); tracked.add(name)
+        p = app / name
+        if not p.exists() and name in quarantined:
+            p = app.parent / 'quarantined-environments' / name
+        p = regular_file(p)
+        h = hashlib.sha1(b'blob ' + str(p.stat().st_size).encode() + b'\0')
+        with open(p, 'rb') as f:
+            for block in iter(lambda: f.read(1024 * 1024), b''): h.update(block)
+        if h.hexdigest() != oid:
+            raise RecoveryError('Tracked source content changed: ' + name)
     for name in ['.npmrc', 'bay-area-u15/.npmrc', '.gitmodules']:
         if (app / name).exists(): raise RecoveryError('Unexpected package/Git configuration requires review.')
-    tracked = subprocess.check_output(git + ['ls-files', '-s'], cwd=app, env=env, text=True)
-    if any(line.startswith(('120000 ', '160000 ')) for line in tracked.splitlines()):
-        raise RecoveryError('Tracked symlinks/submodules require manual review.')
+    if pristine:
+        for name in ['node_modules', 'bay-area-u15/node_modules']:
+            if os.path.lexists(app / name): raise RecoveryError('Existing dependency directory must be preserved; choose a new checkout.')
+        for folder, dirs, files in os.walk(app, followlinks=False):
+            if Path(folder) == app: dirs[:] = [d for d in dirs if d != '.git']
+            for name in dirs:
+                if (Path(folder) / name).is_symlink(): raise RecoveryError('Unexpected directory link in checkout.')
+            for name in files:
+                if (Path(folder) / name).relative_to(app).as_posix() not in tracked:
+                    raise RecoveryError('Untracked/ignored local work exists. Preserve it; use a new checkout.')
 
 
 def handoff_text(root, doc):
@@ -467,8 +548,9 @@ def write_handoff(root, doc):
 def install(root, allow_downloads=False, python_path=None):
     if not allow_downloads: raise RecoveryError('Dependency downloads require explicit --allow-downloads consent.')
     doc, catalog_hash = catalog(); root = absolute_path(root)
-    s = read_state(root, catalog_hash)
+    private_directory(root)
     with workspace_lock(root):
+        s = read_state(root, catalog_hash)
         if s.get('checkout') != doc['source_commit'] or set(s.get('recovered', [])) != {'base', 'supplement', 'lovable'}:
             raise RecoveryError('Recover all three archives and source first.')
         if s['dependencies'] == 'RUNNING':
@@ -476,7 +558,7 @@ def install(root, allow_downloads=False, python_path=None):
         if s['dependencies'] == 'FAILED':
             raise RecoveryError('Prior dependency install failed. Review its private log; no blind overwrite/retry is permitted.')
         app = root / 'application'
-        validate_checkout(app, doc['source_commit'], s.get('quarantined_environments', []))
+        validate_checkout(app, doc['source_commit'], s.get('quarantined_environments', []), pristine=s['dependencies'] != 'PREPARED')
         if s['dependencies'] == 'PREPARED':
             print('Dependencies previously prepared. Not reinstalling or claiming application verification.'); return
         require_space(root, 10 * 2**30)
@@ -532,10 +614,10 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'check': check_inputs(args.inputs, catalog()[0])
-        elif args.command == 'recover': recover(args.inputs, args.destination, args.key_file, args.resume)
+        elif args.command == 'recover': recover(args.inputs, validate_destination(args.destination), args.key_file, args.resume)
         elif args.command == 'status': status(args.destination)
         elif args.command == 'install': install(args.destination, args.allow_downloads, args.python)
-    except (RecoveryError, OSError, ValueError, KeyError, tarfile.TarError) as e:
+    except (RecoveryError, OSError, ValueError, KeyError, tarfile.TarError, configparser.Error) as e:
         print('STOP: ' + str(e), file=sys.stderr); return 1
     except KeyboardInterrupt:
         print('\nStopped. Inputs and previous work preserved. Resume explicitly.', file=sys.stderr); return 130

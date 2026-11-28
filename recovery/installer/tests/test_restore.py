@@ -1,14 +1,18 @@
 import hashlib
+from contextlib import contextmanager
 import importlib.util
 import io
 import json
 import os
+import pty
 from pathlib import Path
 import shutil
+import select
 import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 
 MODULE = Path(__file__).resolve().parents[1] / 'restore.py'
@@ -227,9 +231,122 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual((destination / 'application/app.txt').read_text(), 'restored')
             self.assertEqual(r.read_state(destination, 'fixture-catalog')['recovered'], ['base', 'supplement', 'lovable'])
             r.recover(inputs, destination, key, resume=True)
+            (destination / 'application/app.txt').write_text('user changed source')
+            with self.assertRaises(r.RecoveryError): r.recover(inputs, destination, key, resume=True)
+            (destination / 'application/app.txt').write_text('restored')
             (destination / 'archives/lovable/data.txt').write_text('changed')
             with self.assertRaises(r.RecoveryError): r.recover(inputs, destination, key, resume=True)
         finally: r.catalog = original
+
+    def tracked_fixture(self):
+        app = self.root / 'application'; app.mkdir(mode=0o700)
+        def git(*args):
+            return subprocess.check_output(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid',
+                                            *args], cwd=app, env=r.clean_env(), text=True).strip()
+        git('init', '-q'); (app / 'app.txt').write_text('original'); (app / '.gitignore').write_text('node_modules/\n')
+        git('add', '.'); git('commit', '-qm', 'snapshot'); commit = git('rev-parse', 'HEAD'); git('checkout', '--detach', '-q', commit)
+        return app, commit, git
+
+    def test_first_install_refuses_existing_ignored_dependency_directories_and_links(self):
+        app, commit, _ = self.tracked_fixture()
+        modules = app / 'node_modules'; modules.mkdir(); (modules / 'user-work.txt').write_text('preserve')
+        with self.assertRaises(r.RecoveryError): r.validate_checkout(app, commit, pristine=True)
+        self.assertEqual((modules / 'user-work.txt').read_text(), 'preserve')
+
+    def test_git_skip_worktree_cannot_conceal_changed_source(self):
+        app, commit, git = self.tracked_fixture()
+        git('update-index', '--skip-worktree', 'app.txt'); (app / 'app.txt').write_text('concealed edit')
+        with self.assertRaises(r.RecoveryError): r.validate_checkout(app, commit)
+
+    def test_preserved_legacy_gitlink_stays_inert_and_cannot_hide_executable_content(self):
+        app, _, git = self.tracked_fixture()
+        git('update-index', '--add', '--cacheinfo', '160000,2b3cfd957e3c2410c9fc44d4db383bf24d531afd,gamechangrs')
+        git('commit', '-qm', 'legacy gitlink'); commit = git('rev-parse', 'HEAD')
+        nested = app / 'gamechangrs'; nested.mkdir()
+        r.validate_checkout(app, commit, pristine=True)
+        (nested / 'package.json').write_text('{}')
+        with self.assertRaises(r.RecoveryError): r.validate_checkout(app, commit, pristine=True)
+
+    def test_git_filesystem_monitor_cannot_execute_during_validation(self):
+        app, commit, git = self.tracked_fixture(); marker = self.root / 'executed'
+        helper = self.root / 'helper.sh'; helper.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\n'); helper.chmod(0o700)
+        git('config', 'core.fsmonitor', str(helper))
+        with self.assertRaises(r.RecoveryError): r.validate_checkout(app, commit)
+        self.assertFalse(marker.exists())
+
+    def test_public_restore_destination_is_only_direct_local_downloads_child(self):
+        (self.root / 'Downloads').mkdir(); (self.root / 'Desktop').mkdir()
+        r.validate_destination(self.root / 'Downloads/Fresh', account_home=self.root)
+        for target in [self.root / 'Desktop/Fresh', self.root / 'Downloads/nested/Fresh', self.root / 'Fresh']:
+            with self.assertRaises(r.RecoveryError): r.validate_destination(target, account_home=self.root)
+
+    def test_resume_space_depends_on_remaining_work_not_original_requirement(self):
+        root = self.root / 'recovery'; (root / 'archives/base').mkdir(parents=True)
+        doc = {'minimum_free_bytes': 40 * 2**30, 'archives': [
+            {'id': 'base', 'bytes': 8_000_000_000, 'expanded_bytes': 9_000_000_000},
+            {'id': 'supplement', 'bytes': 500_000, 'expanded_bytes': 3_000_000}]}
+        state = {'checkout': None}
+        needed = r.remaining_space(root, doc, state)
+        r.require_space(root, needed, free_bytes=4 * 2**30)
+        (root / 'archives/supplement').mkdir(); state['checkout'] = 'a' * 40
+        r.require_space(root, r.remaining_space(root, doc, state), free_bytes=100 * 2**20)
+
+    def test_tar_file_reads_follow_archive_offsets_not_sorted_paths(self):
+        files = [('z/deep.bin', b'z'), ('a.txt', b'a'), ('z/last.bin', b'b')]
+        entries = [{'path': '.', 'type': 'directory', 'mode': 448}, {'path': 'z', 'type': 'directory', 'mode': 448}]
+        entries += [{'path': n, 'type': 'file', 'mode': 384, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()} for n, data in files]
+        manifest = json.dumps({'entries': entries, 'bytes': 3, 'fileCount': 3}).encode()
+        archive = self.root / 'ordered.tar.gz'
+        with tarfile.open(archive, 'w:gz') as tf:
+            d = tarfile.TarInfo('z'); d.type = tarfile.DIRTYPE; tf.addfile(d)
+            for name, data in [*files, (r.MANIFEST, manifest)]:
+                m = tarfile.TarInfo(name); m.size = len(data); tf.addfile(m, io.BytesIO(data))
+        item = {'expanded_bytes': 3, 'manifest_sha256': hashlib.sha256(manifest).hexdigest()}
+        original = tarfile.TarFile.extractfile; offsets = []
+        def traced(tf, member):
+            if member.name != r.MANIFEST: offsets.append(member.offset_data)
+            return original(tf, member)
+        tarfile.TarFile.extractfile = traced
+        try: r.extract_verified(archive, self.root / 'out', item)
+        finally: tarfile.TarFile.extractfile = original
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertEqual(len(offsets), 3)
+
+    def test_launcher_does_not_execute_inherited_python_startup_code(self):
+        marker = self.root / 'startup-ran'
+        (self.root / 'sitecustomize.py').write_text('from pathlib import Path\nPath(' + repr(str(marker)) + ').touch()\n')
+        master, slave = pty.openpty()
+        env = dict(os.environ, PYTHONPATH=str(self.root))
+        proc = subprocess.Popen(['/bin/bash', str(MODULE.parent / 'Start-Restore.command')], stdin=slave, stdout=slave, stderr=slave, env=env)
+        os.close(slave)
+        try:
+            end = time.monotonic() + 10; output = b''
+            while time.monotonic() < end and b'Choose 0-6:' not in output:
+                if select.select([master], [], [], 0.1)[0]: output += os.read(master, 4096)
+            self.assertIn(b'Choose 0-6:', output)
+            os.write(master, b'0\n'); proc.wait(timeout=5)
+            self.assertFalse(marker.exists())
+        finally:
+            if proc.poll() is None: proc.kill(); proc.wait()
+            os.close(master)
+
+    def test_install_reads_state_after_acquiring_lock_not_before(self):
+        app, commit, _ = self.tracked_fixture()
+        destination = self.root / 'restore'; r.new_workspace(destination, 'fixture-catalog')
+        app.rename(destination / 'application')
+        doc = dict(r.catalog()[0], source_commit=commit)
+        old_catalog, old_lock = r.catalog, r.workspace_lock
+        @contextmanager
+        def another_operation_finished_before_lock(root):
+            state = r.read_state(root, 'fixture-catalog')
+            state.update(checkout=commit, recovered=['base', 'supplement', 'lovable'], dependencies='PREPARED')
+            r.save_state(root, state)
+            yield
+        r.catalog = lambda: (doc, 'fixture-catalog'); r.workspace_lock = another_operation_finished_before_lock
+        try:
+            r.install(destination, True)
+            self.assertEqual(r.read_state(destination, 'fixture-catalog')['dependencies'], 'PREPARED')
+        finally: r.catalog, r.workspace_lock = old_catalog, old_lock
 
 
 if __name__ == '__main__': unittest.main()

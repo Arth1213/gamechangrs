@@ -7,7 +7,7 @@ from pathlib import Path
 import zipfile
 
 PREFIX = 'GameChangrs-Guided-Installer-20261127'
-FILES = ['README.md', 'PRE-SETUP.md', 'LOCAL-RESTORE.md', 'Start-Restore.command',
+FILES = ['README.md', 'PRE-SETUP.md', 'LOCAL-RESTORE.md', 'VERIFICATION.md', 'Start-Restore.command',
          'pre-setup.sh', 'restore.py', 'snapshot.json', 'build-local.mjs', 'package.py',
          'tests/test_restore.py', 'tests/test_package.py']
 

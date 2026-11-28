@@ -1,5 +1,9 @@
 # Installation and recovery runbook
 
+## Guided Mac installer
+
+The [guided installer](../../recovery/installer/README.md) and [service pre-setup checklist](../../recovery/installer/PRE-SETUP.md) prepare the November 27 recovery set, including the newer Lovable export. They automate archive verification, private file recovery, clean source checkout and opt-in dependency preparation. Database/Auth/Storage/Edge restoration remains an explicitly guarded operator step; this is not an unattended production restore. Existing backups and local work are preserved.
+
 November 27, 2026 follow-up to November 26 captures. Stage 4 completed an isolated core restore, corrected the destination-guard review finding, and closed the Storage coverage gate through a later signed-in enumeration and content comparison. See [the actual drill procedure](STAGE4_DRILL.md), [restore limits](../verification/2026-11-26-stage-4-restore.md) and the subsequent [Stage 5 publication record](../verification/2026-11-27-stage-5-release.md). Off-device backup and external provider operation remain separate gates. Git, a successful build and an API health response alone do not prove recoverability.
 
 ## 1. Select and verify the source

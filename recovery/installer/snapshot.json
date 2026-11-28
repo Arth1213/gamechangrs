@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "snapshot": "2026-11-27",
+  "timezone": "America/Los_Angeles",
+  "source_commit": "ddd4baaab201db71ee6e57fc598b2c0d01a57db6",
+  "source_bundle": "stage6-captures/current-source/all-refs.bundle",
+  "minimum_free_bytes": 42949672960,
+  "archives": [
+    {
+      "id": "base",
+      "filename": "GameChangrs-Recovery-20261127-1250-PST-INTERIM.tar.age",
+      "bytes": 8018034040,
+      "expanded_bytes": 9294622112,
+      "sha256": "915d0d628c5dfdbef15addaf4b19b1b6473317a5cab1eba9a4cb75bdd2dab116",
+      "manifest_sha256": "b0156008745c5fb868883376be27700b72ca1a0dbefb4ae698be004f2eef00eb"
+    },
+    {
+      "id": "supplement",
+      "filename": "GameChangrs-Recovery-20261127-1250-PST-IGNORED-WORK-SUPPLEMENT.tar.age",
+      "bytes": 553288,
+      "expanded_bytes": 3069596,
+      "sha256": "d4fd558704449caf822b9a5b9f33db6ec1de4b4985f8dbd8171ff6062ac681c5",
+      "manifest_sha256": "741db25580b43b93547505261d7b6721798083688a0a9056687b912c9314123e"
+    },
+    {
+      "id": "lovable",
+      "filename": "GameChangrs-Lovable-Refresh-20261127-1916-PST.tar.age",
+      "bytes": 891288,
+      "expanded_bytes": 2132471,
+      "sha256": "3d6449e7aea4276636f28fb07256ca4efe16db54e3da225341f42069bdc4d8a3",
+      "manifest_sha256": "dcc9e4948a3d365e54b0333a765ca12e860816d8737eb953b38945fb0fe57ab9"
+    }
+  ],
+  "preferred_main_dump": "gamechangrs_261128.backup",
+  "preferred_main_dump_sha256": "337a1c3fd18cb32c962250cc9ab677b1692399acb72c61d87d2ff1e1f32cfc7f",
+  "analytics_dump": "stage6-captures/analytics/database.backup",
+  "analytics_dump_sha256": "23d0d30a95dc1fd729f1aa2092130eeba153a136f22636aab9a83ddabe58a45e",
+  "storage_inventory": "stage6-captures/storage/manifest.private.json",
+  "expected_main_auth_users": 14,
+  "expected_main_auth_identities": 15
+}
